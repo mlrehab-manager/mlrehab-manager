@@ -23,6 +23,7 @@ export async function buildRecoveryAccess(builder, output, env = process.env) {
       "app-icon.png",
       "backup-guide.txt",
       "storage-guide.txt",
+      "privacy-kit.txt",
     ],
     original = new Map();
   for (const name of files) {

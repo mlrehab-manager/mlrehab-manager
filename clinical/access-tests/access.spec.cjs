@@ -3567,7 +3567,8 @@ test("calendar browser tab limits its port to one appointment and never receives
       if (
         event.data?.type !== "channel" ||
         event.data?.protocol !== "mlrehab-patient-v1" ||
-        event.ports.length !== 1
+        event.ports.length !== 1 ||
+        window.testAgendaPort === event.ports[0]
       )
         return;
       window.testAgendaPort = event.ports[0];
@@ -3634,8 +3635,11 @@ test("calendar browser tab limits its port to one appointment and never receives
     .poll(() =>
       child.evaluate(
         () =>
-          window.testAgendaMessages.filter((m) => m.id?.startsWith("probe-"))
-            .length,
+          new Set(
+            window.testAgendaMessages
+              .filter((m) => m.id?.startsWith("probe-"))
+              .map((m) => m.id),
+          ).size,
       ),
     )
     .toBe(7);

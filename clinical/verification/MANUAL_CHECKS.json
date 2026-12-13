@@ -52,7 +52,9 @@
     "current_ipad_backup_workflow": "holder_reported_completed_receipt_observed",
     "independent_device_and_destination": "Windows; local computer folder declared; filesystem not independently observed",
     "physical_custody_test_status": "completed_for_synthetic_file_under_holder_declarations",
-    "windows_verification_reported_on": "2026-11-23"
+    "windows_verification_reported_on": "2026-11-23",
+    "current_new_export_saved_and_verified": "holder_confirmed_2026-12-13",
+    "current_new_file_contents_or_phrase_collected": false
   },
   "provider_review": {
     "public_documentation_reviewed_on": "2026-11-22",
@@ -63,7 +65,7 @@
     "billing_changed": false,
     "holder_planning_reported_on": "2026-11-22",
     "previously_planned_review_month": "2026-12",
-    "holder_current_plan": "Revisión de proveedores pendiente, confirmado el 13 de diciembre de 2026.",
+    "holder_current_plan": "Gestionará directamente las obligaciones de privacidad; no contratará una empresa. Revisión y decisión del responsable, sin asesoría obligatoria.",
     "holder_confirmation_received": false,
     "holder_latest_statement": "Solicita comenzar con pacientes reales el 23 de noviembre y prevé disponer de protección de datos en un par de días; aún no confirma revisión/custodia/activación.",
     "sites_account_category": "individual_plus_or_pro_holder_confirmed",
@@ -76,7 +78,7 @@
   "independent_mfa_reserve": "deferred_by_holder",
   "clinical_ready": false,
   "updated_on": "2026-12-13",
-  "latest_site_version_available": 24,
+  "latest_site_version_available": 25,
   "usage_scope": "single_practitioner",
   "clinical_activation_automatic": false,
   "existing_agenda": "iPhone Calendar (holder clarification)",
@@ -91,7 +93,7 @@
     "requested_on": "2026-11-22",
     "evidence": "CLOSING_REVIEW.json",
     "live_metadata_rechecked_on": "2026-11-22",
-    "all_current_contents_invented": "holder_confirmed",
+    "all_current_contents_invented": "holder_confirmed_again_2026-12-13",
     "phrase_recoverable_without_ipad": "holder_confirmed",
     "confirmations_reported_on": "2026-11-22",
     "confirmation_evidence_kind": "holder_report_in_conversation",
@@ -104,10 +106,16 @@
   },
   "patient_dedicated_screen_and_finish_save": "superseded_by_browser_tabs_at_holder_request_2026-11-23",
   "patient_browser_tabs_and_confirmed_save_close": "not_yet_tested_by_holder",
-  "calendar_appointment_tabs_and_treatment_save_close": "opening_confirmed_save_and_reopen_pending_2026-12-13",
+  "calendar_appointment_tabs_and_treatment_save_close": "holder_confirmed_open_type_save_on_ipad_2026-12-13",
   "calendar_opening_issue_reported_on": "2026-11-24",
   "current_browser_for_calendar_test": "Safari on iPad (holder confirmed)",
   "current_usage_devices": "iPad; future Mac around Christmas",
   "priority_browser": "Safari",
-  "mac_custody_check": "not_yet_performed"
+  "mac_custody_check": "not_yet_performed",
+  "signing_documents": {
+    "requested": true,
+    "own_templates": true,
+    "upload_received": false,
+    "in_app_signing_available": false
+  }
 }

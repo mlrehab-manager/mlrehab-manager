@@ -1,0 +1,59 @@
+MLREHAB — DOCUMENTACIÓN DE PRIVACIDAD PARA LA CONSULTA
+Borradores de trabajo, 13 de diciembre de 2026. Autónomo individual, fisioterapia, España.
+Completa los campos entre corchetes antes de utilizar o entregar un documento. Guarda la versión completada en tu equipo protegido; no subas datos de pacientes al repositorio ni al chat.
+
+1. INFORMACIÓN PARA EL PACIENTE
+Responsable: [NOMBRE Y APELLIDOS / NOMBRE PROFESIONAL].
+Identificación y dirección profesional: [NIF Y DIRECCIÓN]. Contacto de privacidad: [CORREO O DIRECCIÓN PARA EJERCER DERECHOS].
+Finalidades: gestionar citas, prestar asistencia de fisioterapia, documentar la evolución y los tratamientos y cumplir las obligaciones de conservación de la historia clínica. No se utilizan estos datos para publicidad o entrenamiento de modelos de IA.
+Legitimación: prestación de la asistencia y relación de servicios (art. 6.1.b RGPD), obligaciones legales de documentación y conservación (art. 6.1.c), y tratamiento de datos de salud para asistencia sanitaria por un profesional sujeto a secreto (art. 9.2.h y 9.3). El consentimiento informado para una actuación sanitaria es distinto de la legitimación para mantener la historia. Los usos opcionales ajenos a la asistencia requieren su base propia.
+Datos: identificación y contacto necesarios, citas, antecedentes relevantes, valoración, evolución, tratamientos y documentos de consentimiento. Los campos opcionales se indican como tales. Sin la información clínicamente necesaria puede no ser posible prestar la asistencia de forma adecuada.
+Destinatarios: el profesional responsable; proveedores de alojamiento, base de datos y soporte que actúan como encargados según sus contratos; autoridades u otros profesionales cuando exista obligación o habilitación y resulte necesario. No se vende la información. No hay decisiones automatizadas con efectos jurídicos o significativos.
+Servicios utilizados: Supabase para base/Auth en Frankfurt y ChatGPT Sites para servir la interfaz privada. Los proveedores pueden tratar metadatos o prestar soporte fuera del EEE con las garantías de sus acuerdos y cláusulas contractuales aplicables. La ubicación de la base no implica que todo tratamiento sea exclusivamente europeo. Información sobre encargados, garantías y transferencias disponible a través del contacto del responsable.
+Conservación: durante la asistencia y los plazos exigibles a la documentación clínica, con carácter general al menos cinco años desde el alta de cada proceso asistencial, sin perjuicio de plazos superiores aplicables, necesidades asistenciales o responsabilidades legales. Se revisará el plazo según el documento; la app no borra automáticamente la historia por archivar un paciente. El archivo de una historia no equivale a supresión.
+Derechos: solicitar acceso y copia, rectificación, supresión cuando proceda, limitación y los demás derechos aplicables mediante el contacto anterior. Las obligaciones de conservación pueden limitar la supresión. Se puede reclamar ante la Agencia Española de Protección de Datos, www.aepd.es. La respuesta se dará sin dilación y, en general, en un mes; cualquier ampliación permitida se comunicará dentro de ese plazo.
+Entrega: [FECHA Y MEDIO DE ENTREGA DE ESTA INFORMACIÓN]. El acuse de recepción no es una autorización genérica de cualquier tratamiento. No se condiciona la conservación legal de la historia a un consentimiento revocable de privacidad.
+
+2. REGISTRO DE ACTIVIDADES — ASISTENCIA Y GESTIÓN DE PACIENTES
+Responsable y contacto: los del apartado 1. Alcance: profesional individual, sin otros usuarios autorizados.
+Interesados: pacientes y, cuando proceda, representantes legales.
+Finalidades, legitimación y categorías: las descritas en el apartado 1. Recoger solo datos necesarios para la asistencia y gestión; evitar información ajena al proceso.
+Encargados: conservar copia fechada de los acuerdos aplicables de Supabase y Sites, funciones, subencargados, ubicaciones y mecanismos de transferencia. Revisar cambios de proveedor/configuración. No enviar historiales a chats de desarrollo, correo personal o incidencias públicas.
+Conservación: historia durante el período legal/asistencial aplicable; copias bajo una rotación que permita recuperar y aplicar restricciones o supresiones cuando procedan. No confundir rotación de copias con eliminación autorizada de historias.
+Medidas: cuenta individual, MFA, comprobación de sesión y propietario en servidor, RLS sin acceso directo cliente a tablas, revisión de cambios y auditoría, HTTPS, sesión en memoria, limpieza al salir, copias cifradas verificadas y dispositivos protegidos. Registrar la versión autorizada y revisar periódicamente accesos y restauración.
+No se designa una asesoría como requisito de uso. La guía de la AEPD recoge la excepción de DPD para profesionales sanitarios que ejercen a título individual. Revaluar el alcance si se incorporan profesionales, se actúa como centro o cambian las circunstancias. Evaluar los riesgos y, si el tratamiento pudiera implicar alto riesgo, la necesidad de EIPD; esta plantilla no acredita por sí sola el resultado de esa evaluación.
+
+3. OPERACIÓN Y RIESGOS QUE DEBE REVISAR EL RESPONSABLE
+Dispositivos: iPad con código robusto, bloqueo y actualizaciones; Safari como navegador prioritario. Cuando exista Mac, cuenta protegida y cifrado de disco. No compartir sesión con otras personas.
+Antes de entregar el iPad a un paciente para firmar, mostrar únicamente su documento. Restringir la navegación y el acceso a otras fichas mediante Acceso guiado del iPad y supervisión del profesional; una pestaña del navegador no es por sí sola un modo quiosco.
+Copias: guardar después de jornadas con cambios, verificar el archivo desde su destino y mantener la frase por separado, recuperable sin el iPad. Mantener una copia independiente de la misma sincronización cuando esté disponible; no marcar comprobaciones no realizadas. Conservar los destinos ya verificados hasta comprobar el del Mac.
+Continuidad: el plan Free puede pausar proyectos con baja actividad y no incluye las copias diarias de planes superiores. La reanudación no sustituye un ensayo de restauración. Si falta el servicio, conservar las copias, detener cambios inconsistentes y recuperar en un destino separado autorizado; nunca ensayar sobre la base habitual.
+Límites de la aplicación: conservar el procedimiento y vigilar capacidad/exportaciones; no asumir almacenamiento o disponibilidad ilimitados. No automatizar borrado clínico para liberar espacio.
+Decisión del responsable: [FECHA, VERSIÓN Y DOCUMENTOS REVISADOS]. [RIESGOS, MEDIDAS Y CONTINGENCIA ACEPTADOS O CAMBIOS NECESARIOS]. No completar como aprobado sin haberlo revisado. La referencia de decisión no es una certificación ni una garantía absoluta de seguridad.
+
+4. SOLICITUDES E INCIDENCIAS
+Derechos: registrar fecha, petición y verificación de identidad proporcionada al riesgo; localizar los datos, valorar límites legales y entregar la respuesta por un canal adecuado sin exponer terceros. No recopilar DNI por defecto ni enviar el conjunto completo de pacientes para contestar una petición individual.
+Incidentes: anotar descubrimiento, datos/personas afectados, efectos, contención, recuperación y comunicaciones. Revocar acceso comprometido y conservar pruebas; evitar modificaciones sobre una fuente dañada. Valorar si existe una brecha con riesgo para derechos/libertades y notificar a la AEPD, cuando proceda, sin dilación y dentro de 72 horas desde que se tenga constancia. Si implica alto riesgo, valorar también la comunicación a las personas afectadas. Documentar la decisión aunque no proceda notificar.
+Contacto operativo y recuperación: [RESPONSABLE Y MÉTODO DE CONTACTO / UBICACIÓN DEL PROCEDIMIENTO]. No guardar contraseñas, QR o frases de copias dentro de este documento.
+
+5. CONSENTIMIENTOS INFORMADOS Y FIRMAS
+Se utilizarán los modelos propios revisados por el profesional, con texto legible, identificación y actuación concretas, información suficiente y posibilidad de preguntar, rechazar o retirar el consentimiento cuando corresponda. Para menores o representación, comprobar quién debe prestar el consentimiento conforme al caso; no sustituirlo por una regla automática sobre una edad genérica.
+La información de privacidad y el consentimiento para un tratamiento no son el mismo documento. La firma manuscrita en una pantalla no debe presentarse como firma cualificada ni como comprobación automática de identidad. Deben conservarse el contenido exacto firmado, su versión, la firma y la fecha, y ofrecer una copia. Los modelos propios aún deben incorporarse; esta guía no afirma que la función de firma ya esté disponible.
+
+FUENTES CONSULTADAS EL 13-12-2026
+Guía AEPD para profesionales sanitarios (información, bases jurídicas, DPD individual, RAT, riesgos y derechos):
+https://www.aepd.es/guias/guia-profesionales-sector-sanitario.pdf
+FAQ AEPD sobre tratamiento sanitario y consentimiento:
+https://www.aepd.es/preguntas-frecuentes/16-salud/2-profesionales-sanitarios/FAQ-1635-es-necesario-que-el-medico-o-el-centro-sanitario-solicite-el-consentimiento-a-los-pacientes-para-tratar-sus-datos-personales
+Ley 41/2002, especialmente artículos 8 y 17:
+https://www.boe.es/buscar/act.php?id=BOE-A-2002-22188
+Ley 10/2014 de Salud de la Comunitat Valenciana, artículo 46:
+https://www.boe.es/buscar/act.php?id=BOE-A-2015-1239
+Supabase DPA, incluido apartado 4(d), y FAQ de residencia/transferencias:
+https://supabase.com/legal/customer-resources/data-processing-addendum
+https://supabase.com/legal/privacy-resources/data-residency-and-transfers-faq
+Sites DPA personal y condiciones de alojamiento:
+https://openai.com/policies/chatgpt-sites-data-processing-addendum/
+https://openai.com/policies/chatgpt-sites-terms/
+Pausas del plan Free:
+https://supabase.com/docs/guides/platform/free-project-pausing

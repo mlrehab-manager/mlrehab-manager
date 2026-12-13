@@ -17,6 +17,7 @@ async function setup(fail = false) {
     "app-icon.png",
     "backup-guide.txt",
     "storage-guide.txt",
+    "privacy-kit.txt",
   ];
   for (const n of names)
     await writeFile(join(root, "access-dist", n), "original " + n);

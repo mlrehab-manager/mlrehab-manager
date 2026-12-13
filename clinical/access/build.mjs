@@ -88,6 +88,7 @@ for (const name of [
   "app-icon.png",
   "backup-guide.txt",
   "storage-guide.txt",
+  "privacy-kit.txt",
 ])
   await copyFile(new URL(`./${name}`, import.meta.url), new URL(name, out));
 // Hosting must actually serve these HTTP headers; the meta CSP cannot prevent framing.

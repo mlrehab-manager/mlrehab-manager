@@ -53,3 +53,25 @@ El titular confirma expresamente el 22 de noviembre que todos los registros actu
 La propuesta de retirada no se ha ejecutado ni se considera autorizada por pedir una revisión de cierre. Una vez resueltas las condiciones y la custodia, el titular revisará el alcance destructivo concreto. La operación administrativa deberá bloquear la admisión durante la transacción, revalidar el conjunto y registrar la decisión de activación. El perfil solo pasará a modo clínico con conjunto vacío y referencia de decisión; el código no lo activa automáticamente.
 
 La reserva MFA independiente continúa aplazada por el titular. No se ha accedido al Calendario del iPhone, enviado mensajes a proveedores o aceptado nuevos contratos. La versión de aplicación no cambia por esta revisión documental.
+
+## Actualización para decisión directa · 13 de diciembre de 2026
+
+El titular decide gestionar directamente sus obligaciones; contratar una asesoría no es una condición de activación. Se han vuelto a consultar el DPA de Supabase y el DPA de Sites. El apartado 4(d) exige información y los consentimientos explícitos que sean necesarios; su aplicación debe relacionarse con la base sanitaria de los artículos 6 y 9 RGPD, sin convertir un acuse de privacidad en consentimiento genérico. La guía/FAQ de la AEPD distingue esa base del consentimiento informado sanitario y recoge la excepción de DPD del profesional individual. El kit descargable aporta borradores de información, RAT, riesgos, derechos e incidencias con campos del responsable por completar, no una certificación.
+
+El titular confirma de nuevo que todos los registros son inventados y que ha guardado y verificado una copia cifrada nueva. Se observa una exportación a las 12:37 de Madrid, posterior a la última actualización de recursos clínicos de las 12:27. No se recibe archivo o frase ni se certifica el destino físico. Recuentos de las 12:41 de Madrid:
+
+| Colección               | Registros que retiraría la propuesta |
+| ----------------------- | -----------------------------------: |
+| Pacientes               |                                    5 |
+| Versiones de pacientes  |                                   11 |
+| Citas                   |                                    8 |
+| Versiones de citas      |                                   15 |
+| Sesiones                |                                    3 |
+| Versiones de sesiones   |                                    3 |
+| Ejercicios propios      |                                    1 |
+| Versiones de ejercicios |                                    1 |
+| Auditoría de pruebas    |                                  132 |
+
+La propuesta conserva cuenta, contraseña, autenticador y catálogo general. No toca el proyecto de recuperación. Los recuentos, la copia y el alcance se volverán a contrastar bajo bloqueo antes de una eventual ejecución autorizada; no se ha borrado ni activado nada. Los recuentos de noviembre son históricos y no se reutilizarán.
+
+El titular ha comprobado apertura de cita, escritura y guardado en el iPad. Solicita además firmar sus consentimientos propios desde el iPad. Falta recibir los modelos vacíos para definir su lectura, cumplimentación, firma manuscrita, conservación y copia; esa función aún no está disponible. Antes del uso clínico se revisarán la información completada, decisión de proveedores/custodia y el alcance final de activación. No se exige una compra o respuesta de una asesoría como requisito genérico.

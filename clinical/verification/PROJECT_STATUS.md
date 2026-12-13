@@ -1,6 +1,6 @@
 # Estado verificado · 13 de diciembre de 2026
 
-La versión privada 24 organiza MLREHAB como una aplicación con Inicio, Agenda, Pacientes, Ejercicios, Copias y Acceso. La lista de pacientes y las citas del calendario abren pestañas nuevas del navegador; la lista/semana permanece en la principal y el cierre espera la confirmación del guardado. Conserva identificación/historias/sesiones y recuperación v6 con activación administrada. El titular es autónomo individual en España y prioriza iPad con Safari y un futuro Mac por Navidad. El ensayo histórico de Windows se conserva. Las cuentas alojadas permanecen en `test`; no se han habilitado pacientes reales ni se ha modificado la demo pública.
+La versión privada 25 organiza MLREHAB como una aplicación con Inicio, Agenda, Pacientes, Ejercicios, Copias y Acceso. La lista de pacientes y las citas del calendario abren pestañas nuevas del navegador; la lista/semana permanece en la principal y el cierre espera la confirmación del guardado. Conserva identificación/historias/sesiones y recuperación v6 con activación administrada. El titular es autónomo individual en España y prioriza iPad con Safari y un futuro Mac por Navidad. El ensayo histórico de Windows se conserva. Las cuentas alojadas permanecen en `test`; no se han habilitado pacientes reales ni se ha modificado la demo pública.
 
 ## Interfaz privada
 
@@ -46,7 +46,7 @@ Los ensayos [clínico v6](CLINICAL_SERVICE_RECOVERY_REPORT.json) y [legado v5](S
 
 ## Publicación
 
-Site propietario privado, versión 24, commit `7618c3e70a0f29ea0192bfbe19def261a50e5a5e`, despliegue `appgdep_6b1e802099f88191b4e03b0d88d6f68e`, completado. Una cuenta propietaria, sin grupos/editores.
+Site propietario privado, versión 25, commit `41c6e776953b4fa9099c5ac95e2a25ac6ad73288`, despliegue `appgdep_6b1e853d6e488191b8a7f3e0f910b799`, completado. Una cuenta propietaria, sin grupos/editores.
 
 - Habitual: https://mlrehab-acceso-pruebas.mauvegem514.chatgpt.site
 - Recuperación: https://mlrehab-acceso-pruebas.mauvegem514.chatgpt.site/recovery/
@@ -69,6 +69,8 @@ La [decisión de puesta en marcha](../../docs/CLINICAL_LAUNCH_DECISION.md) concr
 
 ## Retorno y alcance Apple · 13 de diciembre
 
-El titular confirma revisión de proveedores pendiente y cambia el alcance a iPad como principal y futuro Mac. Confirma la apertura de citas en una pestaña nueva en su iPad; se está comprobando el guardado y la reapertura. Los dos proyectos se encontraban pausados y se han reanudado conservando sus datos/configuración, sin cambiar plan o facturación. Ambos están operativos y en modo test, con doce tablas RLS, cero permisos cliente de tabla y veinticuatro RPC invoker; no hay eventos de activación. Los recuentos habituales son ahora cinco pacientes, siete citas y dos sesiones: no se reutilizarán los recuentos de noviembre para una eventual limpieza. La [evidencia Apple](APPLE_STATUS.json) conserva las consultas y límites.
+El titular confirma revisión de proveedores pendiente y cambia el alcance a iPad como principal y futuro Mac. Confirma la apertura de citas en una pestaña nueva en su iPad; ha confirmado también escritura y guardado. Los dos proyectos se encontraban pausados y se han reanudado conservando sus datos/configuración, sin cambiar plan o facturación. Ambos están operativos y en modo test, con doce tablas RLS, cero permisos cliente de tabla y veinticuatro RPC invoker; no hay eventos de activación. Los recuentos habituales son ahora cinco pacientes, siete citas y dos sesiones: no se reutilizarán los recuentos de noviembre para una eventual limpieza. La [evidencia Apple](APPLE_STATUS.json) conserva las consultas y límites.
 
 Las guías descargables pasan a Safari/iPad y Finder/Mac. La carpeta local del futuro Mac no se da por verificada. Se añaden treinta recorridos críticos de WebKit en perfiles de iPad y Mac a la CI, separados de la batería anterior. La comprobación en hardware Apple sigue siendo manual. Antes de una transición se revalidarán la copia actual, los registros afectados y la autorización concreta; no se ha borrado o convertido información.
+
+El titular decide continuar sin contratar una empresa de privacidad y confirma nuevamente que el conjunto es ficticio, además de una copia nueva guardada/verificada. La propuesta de retirada se actualiza a cinco pacientes, ocho citas y tres sesiones con sus historiales y auditoría; no se ejecuta. Hay un kit de documentación descargable, con fuentes consultadas el 13 de diciembre y campos del responsable por completar. La función de consentimientos firmados requiere incorporar los modelos propios aún no recibidos; no se presenta como implementada. La cuenta sigue en test y no se ha aceptado ningún contrato en nombre del titular.
