@@ -1,10 +1,12 @@
 # Estado verificado · 13 de diciembre de 2026
 
-La versión privada 27 organiza MLREHAB como una aplicación con Inicio, Agenda, Pacientes, Ejercicios, Copias y Acceso. La lista de pacientes y las citas del calendario abren pestañas nuevas del navegador; la lista/semana permanece en la principal y el cierre espera la confirmación del guardado. Conserva identificación/historias/sesiones y recuperación v6 con activación administrada. El titular es autónomo individual en España y prioriza iPad con Safari y un futuro Mac por Navidad. El ensayo histórico de Windows se conserva. Las cuentas alojadas permanecen en `test`; no se han habilitado pacientes reales ni se ha modificado la demo pública.
+La versión privada 28 organiza MLREHAB como una aplicación con Inicio, Agenda, Pacientes, Ejercicios, Copias y Acceso. La lista de pacientes y las citas del calendario abren pestañas nuevas del navegador; la lista/semana permanece en la principal y el cierre espera la confirmación del guardado. Conserva identificación/historias/sesiones y recuperación v6 con activación administrada. El titular es autónomo individual en España y prioriza iPad con Safari y un futuro Mac por Navidad. El ensayo histórico de Windows se conserva. Las cuentas alojadas permanecen en `test`; no se han habilitado pacientes reales ni se ha modificado la demo pública.
 
 Publicación privada 26 confirmada el 13/12/2026 a las 13:03 UTC, fuente `f9eecaf28d06a04c432322863f07273c7fe385b6`. Acceso exclusivo del titular conservado. La demo pública permanece intacta.
 
 La corrección privada 27, publicada a las 16:13 UTC, sustituye la validación Base64 recursiva para poder comprobar copias grandes. El ensayo aislado ha cifrado y restaurado los seis maestros originales con seis consentimientos ficticios (6 228 091 bytes de JSON) y comparación de integridad idéntica en la restauración de datos y del esquema de aplicación. La CI 53 pasó 282 casos, incluidos 36 WebKit; la corrección añade una regresión de 7 MiB y eleva el total seleccionado a 283. Fuente privada `a856de552627536fb2d80731a45f70d35dde8c03`.
+
+La versión privada 28 fija el perfil profesional de la consulta en nuevos consentimientos: nombre y número de colegiado automáticos y en solo lectura, configurados exclusivamente en el Site privado. El titular informa de que la firma funciona y queda guardada. Han pasado los tres recorridos afectados y un recorrido completo con el perfil privado real y el maestro original, utilizando paciente/firma sintéticos. Publicación de las 16:25 UTC, fuente `0dab6f32d8c6ac9575eb2cacb8bb8a1d09dcfc85`. La CI 54 de la corrección anterior pasó los 283 casos; consultar la PR 9 para los checks del último perfil.
 
 ## Consentimientos propios · versión 26
 

@@ -14,6 +14,10 @@ GlobalWorkerOptions.workerSrc = new URL(
   "./pdf.worker.min.mjs",
   location.href,
 ).href;
+const clinicianProfile = Object.freeze({
+  name: FIXED_CLINICIAN_NAME,
+  registration: FIXED_CLINICIAN_REGISTRATION,
+});
 const el = (tag, text, className) => {
   const n = document.createElement(tag);
   if (text) n.textContent = text;
@@ -464,8 +468,16 @@ export function installConsentTools({
             ? patient.payload.name
             : key === "diagnosis"
               ? patient.payload.diagnosis || ""
-              : "";
-        field.readOnly = key === "patient_name";
+              : key === "clinician_name"
+                ? clinicianProfile.name
+                : key === "registration"
+                  ? clinicianProfile.registration
+                  : "";
+        field.readOnly = [
+          "patient_name",
+          "clinician_name",
+          "registration",
+        ].includes(key);
         labelNode.append(field);
         form.append(labelNode);
         inputs[key] = field;

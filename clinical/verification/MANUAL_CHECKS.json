@@ -119,10 +119,13 @@
     "in_app_signing_available": false
   },
   "consent_signing": {
-    "private_version": 27,
+    "private_version": 28,
     "models": "six original PDFs; pending clinical review at holder request",
-    "ipad_both_signatures_archive_reopen_download": "not_yet_reported_by_holder",
     "local_automated_checks": "synthetic ink and records only; see CONSENT_STATUS.json",
-    "no_real_signatures_or_patient_files_collected": true
+    "no_real_signatures_or_patient_files_collected": true,
+    "signature_and_archive": "holder_reported_working_2026-12-13",
+    "reopening_and_pdf_download": "not_explicitly_confirmed_in_this_reply",
+    "independently_observed_by_agent": false,
+    "fixed_clinician_profile": "owner supplied; stored in private Site configuration; read-only on new consents"
   }
 }

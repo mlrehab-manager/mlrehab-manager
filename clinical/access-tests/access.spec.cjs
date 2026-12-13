@@ -3887,12 +3887,18 @@ async function prepareConsent(child) {
   await child
     .getByLabel("Diagnóstico", { exact: true })
     .fill("Diagnóstico ficticio para prueba de firma");
-  await child
-    .getByLabel("Nombre del fisioterapeuta", { exact: true })
-    .fill("Profesional de prueba");
-  await child
-    .getByLabel("Número de colegiado", { exact: true })
-    .fill("FICT-123");
+  const clinician = child.getByLabel("Nombre del fisioterapeuta", {
+    exact: true,
+  });
+  const registration = child.getByLabel("Número de colegiado", { exact: true });
+  await expect(clinician).toHaveValue(
+    process.env.MLREHAB_CLINICIAN_NAME || "Profesional de prueba",
+  );
+  await expect(registration).toHaveValue(
+    process.env.MLREHAB_CLINICIAN_REGISTRATION || "FICT-123",
+  );
+  await expect(clinician).toHaveJSProperty("readOnly", true);
+  await expect(registration).toHaveJSProperty("readOnly", true);
   await child
     .getByRole("button", { name: "Mostrar documento para firmar" })
     .click();

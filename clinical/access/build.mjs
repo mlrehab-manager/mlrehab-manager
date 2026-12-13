@@ -7,6 +7,22 @@ const origin = process.env.MLREHAB_ACCESS_ORIGIN;
 const url = process.env.MLREHAB_SUPABASE_URL;
 const key = process.env.MLREHAB_SUPABASE_PUBLISHABLE_KEY;
 const local = origin === "http://127.0.0.1:4180";
+const clinicianName =
+  process.env.MLREHAB_CLINICIAN_NAME ?? (local ? "Profesional de prueba" : "");
+const clinicianRegistration =
+  process.env.MLREHAB_CLINICIAN_REGISTRATION ?? (local ? "FICT-123" : "");
+if (
+  !clinicianName.trim() ||
+  clinicianName !== clinicianName.trim() ||
+  [...clinicianName].length > 180 ||
+  !clinicianRegistration.trim() ||
+  clinicianRegistration !== clinicianRegistration.trim() ||
+  [...clinicianRegistration].length > 40 ||
+  /[\u0000-\u001f\u007f]/.test(clinicianName + clinicianRegistration)
+)
+  throw new Error(
+    "Configura el nombre del fisioterapeuta y su número de colegiado antes de compilar.",
+  );
 if (
   !origin ||
   (!local &&
@@ -71,6 +87,8 @@ await build({
     },
   ],
   define: {
+    FIXED_CLINICIAN_NAME: JSON.stringify(clinicianName),
+    FIXED_CLINICIAN_REGISTRATION: JSON.stringify(clinicianRegistration),
     ACCESS_ORIGIN: JSON.stringify(origin),
     SUPABASE_URL: JSON.stringify(url),
     SUPABASE_KEY: JSON.stringify(key),
