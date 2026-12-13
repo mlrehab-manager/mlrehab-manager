@@ -1,6 +1,22 @@
 # Estado verificado · 13 de diciembre de 2026
 
-La versión privada 29 organiza MLREHAB como una aplicación con Inicio, Agenda, Pacientes, Ejercicios, Copias y Acceso. La lista de pacientes y las citas del calendario abren pestañas nuevas del navegador; la lista/semana permanece en la principal y el cierre espera la confirmación del guardado. Conserva identificación/historias/sesiones y recuperación v6 con activación administrada. El titular es autónomo individual en España y prioriza iPad con Safari y un futuro Mac por Navidad. El ensayo histórico de Windows se conserva. Las cuentas alojadas permanecen en `test`; no se han habilitado pacientes reales ni se ha modificado la demo pública.
+## Estado vigente · versión privada 31
+
+Publicada a las 18:04 UTC, fuente privada `b49a0f4e0f02bacf9797aeda87693cf1861d575d`, despliegue `appgdep_6b1ede2396c881919dcf35da09a20a64` completado. Acceso exclusivo del titular: una cuenta propietaria, sin grupos, editores, visitantes externos ni página compartida. La demo pública permanece intacta.
+
+Se ha restablecido el formato original de nuevos consentimientos, con el perfil profesional fijo, conservando el lector v2 para los ya firmados y sus copias. La información de privacidad descargable contiene la dirección y el correo proporcionados por el titular; el perfil real existe exclusivamente en la configuración privada. El Worker compilado verifica ambos PDF de privacidad y los seis maestros originales, separación de backends/CSP y cabeceras sin caché.
+
+La cuenta habitual está en modo `clinical` tras la petición expresa del titular y su confirmación de datos ficticios. La transición administrativa preservó las once colecciones completas en un archivo privado antes de dejar vacías las activas. Se han contrastado después una cuenta clínica, un archivo con SHA-256 coincidente, un evento de modo, quince tablas con RLS y cero permisos cliente. Se conservan 5 pacientes, 11 versiones, 9 citas, 16 versiones, 3 sesiones, 3 versiones, 1 ejercicio propio, 1 versión, 2 modelos, 2 consentimientos y 163 eventos. Auth, contraseña, MFA y plan no cambian. Recuperación sigue en `test`. [Operación y límites](../CLINICAL_ACTIVATION.md).
+
+Las dieciocho migraciones fuente están aplicadas a ambos proyectos. Pasan los 92 casos SQL/PDF/permisos, incluidos tres nuevos ensayos de conservación/restauración exactas, conjunto clínico vacío, rechazo de clientes/recuentos cambiados y reversión completa si falla la auditoría. Recuperación: seis comprobaciones correctas. Formato y comprobación del diff correctos. Interfaz: 110 casos del recorrido completo pasaron; un cierre de contexto del navegador agotó tiempo después de pasar sus aserciones. La misma prueba pasó con traza y en tres repeticiones; no se ha ocultado el fallo cambiando el código. Los recorridos de alta clínica y consentimientos afectados también pasaron. La CI 56 del commit anterior completó correctamente los 287 casos seleccionados; consultar la CI de la PR 9 para el commit actual y los perfiles WebKit.
+
+Los seis modelos siguen pendientes de revisión y su firma está bloqueada en modo clínico. La activación técnica no certifica condiciones de proveedores, cumplimiento o custodia clínica. Se conserva el único aviso del asesor: [protección contra contraseñas filtradas desactivada](https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection). La copia anterior del titular precede a las firmas; el archivo administrativo las preserva dentro del proveedor y no es una segunda copia externa. No se han enviado datos reales al chat ni creado pacientes reales durante las comprobaciones.
+
+## Historial de preparación y publicaciones anteriores
+
+Los apartados siguientes son evidencia histórica; sus estados en `test` y revisiones anteriores no sustituyen el resultado vigente de arriba.
+
+La versión privada 29 organizó MLREHAB como una aplicación con Inicio, Agenda, Pacientes, Ejercicios, Copias y Acceso. La lista de pacientes y las citas del calendario abren pestañas nuevas del navegador; la lista/semana permanece en la principal y el cierre espera la confirmación del guardado. El titular es autónomo individual en España y prioriza iPad con Safari y un futuro Mac por Navidad. El ensayo histórico de Windows se conserva.
 
 Publicación privada 26 confirmada el 13/12/2026 a las 13:03 UTC, fuente `f9eecaf28d06a04c432322863f07273c7fe385b6`. Acceso exclusivo del titular conservado. La demo pública permanece intacta.
 

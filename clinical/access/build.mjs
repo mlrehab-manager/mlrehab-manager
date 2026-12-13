@@ -2,6 +2,7 @@ import { build } from "esbuild";
 import { readFile, writeFile, mkdir, copyFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { buildConsents } from "./build-consents.mjs";
+import { buildPatientInformation } from "./build-patient-information.mjs";
 
 const origin = process.env.MLREHAB_ACCESS_ORIGIN;
 const url = process.env.MLREHAB_SUPABASE_URL;
@@ -112,6 +113,7 @@ for (const name of [
 ])
   await copyFile(new URL(`./${name}`, import.meta.url), new URL(name, out));
 await buildConsents(out, { local });
+await buildPatientInformation(out, { local });
 await copyFile(
   createRequire(import.meta.url).resolve("pdfjs-dist/build/pdf.worker.min.mjs"),
   new URL("pdf.worker.min.mjs", out),

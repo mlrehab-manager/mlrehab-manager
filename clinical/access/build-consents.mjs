@@ -2,10 +2,6 @@ import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { PDFDocument, StandardFonts } from "pdf-lib";
 import { createHash } from "node:crypto";
 import { CONSENT_CATALOG } from "../records/consent-layouts.mjs";
-import {
-  readConsentDocument,
-  syntheticConsentDocument,
-} from "../records/consent-document.mjs";
 // Test builds use conspicuously synthetic documents. They never substitute for the owner's models.
 export async function buildConsents(
   output,
@@ -51,20 +47,8 @@ export async function buildConsents(
       bytes = await doc.save();
     }
     const pdf_sha256 = createHash("sha256").update(bytes).digest("hex");
-    const document_text = models
-      ? await readFile(
-          new URL(
-            `${entry.key}.json`,
-            new URL("file://" + models.replace(/\/$/, "") + "/"),
-          ),
-          "utf8",
-        )
-      : syntheticConsentDocument(entry.label);
-    readConsentDocument(document_text);
     catalog.push({
       ...entry,
-      version: "integrado-2026-12-13",
-      document_text,
       source: models ? "owner-pdf" : "synthetic",
       pdf_sha256,
       url: `consent-${entry.key}.pdf`,

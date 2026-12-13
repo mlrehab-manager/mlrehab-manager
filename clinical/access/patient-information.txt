@@ -1,0 +1,19 @@
+INFORMACIÓN SOBRE PROTECCIÓN DE DATOS · ATENCIÓN DE FISIOTERAPIA
+
+Responsable: {{name}}. Fisioterapeuta, número de colegiado {{registration}}.
+Dirección profesional: {{address}}.
+Contacto para protección de datos: {{email}}.
+
+Finalidad y datos: gestionar las citas, prestar asistencia de fisioterapia y mantener la documentación clínica. Se utilizan los datos de identificación y contacto necesarios, antecedentes relevantes, valoraciones, evolución, tratamientos y documentos de consentimiento. Los datos opcionales se señalan como tales. Aportar los datos clínicamente necesarios permite prestar una atención adecuada.
+
+Legitimación: prestación de servicios y asistencia solicitada (art. 6.1.b RGPD), obligaciones legales de documentación y conservación (art. 6.1.c), y asistencia sanitaria por un profesional sujeto a secreto profesional (arts. 9.2.h y 9.3). El consentimiento informado para una actuación sanitaria es distinto de la base jurídica para mantener la historia. No se solicita una autorización genérica de cualquier uso de sus datos.
+
+Confidencialidad y proveedores: el acceso se limita al profesional y a los supuestos legalmente autorizados. Intervienen proveedores tecnológicos que prestan servicios por cuenta del responsable, incluidos Supabase para la base de datos configurada en la Unión Europea y los servicios necesarios para el alojamiento y acceso privado a MLREHAB. No se publican las historias clínicas ni se utilizan sus datos con fines publicitarios en la aplicación. Cuando un proveedor implique transferencias internacionales, deberán aplicarse las garantías exigidas por el RGPD.
+
+Conservación: la documentación clínica se conserva durante el tiempo necesario para la asistencia y las obligaciones legales; como mínimo, cinco años desde el alta de cada proceso asistencial, sin perjuicio de otros plazos aplicables. La solicitud de supresión no elimina documentación que deba conservarse por obligación legal o para atender responsabilidades.
+
+Derechos: puede solicitar acceso, rectificación, supresión en los casos legalmente permitidos, limitación, oposición o portabilidad cuando procedan mediante el contacto indicado. Puede ser necesario comprobar su identidad de forma proporcionada. La respuesta se dará en el plazo legal, generalmente un mes, con las ampliaciones previstas en el RGPD. Puede reclamar ante la Agencia Española de Protección de Datos: www.aepd.es.
+
+No se realizan decisiones clínicas automatizadas ni elaboración automatizada de perfiles en MLREHAB. El profesional adopta y documenta las decisiones asistenciales.
+
+Versión de la información: {{date}}. Puede solicitar una copia al profesional.

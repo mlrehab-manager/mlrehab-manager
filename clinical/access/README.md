@@ -1,6 +1,6 @@
 # Consulta privada · interfaz de aplicación
 
-Interfaz privada de pruebas con autenticación, copias y una primera [consulta/edición de fichas ficticias](PATIENTS.md). Publicada para el propietario en https://mlrehab-acceso-pruebas.mauvegem514.chatgpt.site . No utilizar historias reales. Consulta el [estado de las comprobaciones HTTPS](../verification/PROJECT_STATUS.md).
+Interfaz privada con autenticación, agenda semanal, fichas, sesiones, ejercicios y copias cifradas. Publicada para el propietario en https://mlrehab-acceso-pruebas.mauvegem514.chatgpt.site . La cuenta habitual pasó a modo clínico técnico el 13 de diciembre; recuperación continúa en pruebas. Consulta [la activación y sus límites](../CLINICAL_ACTIVATION.md) y el [estado verificado](../verification/PROJECT_STATUS.md). Los seis consentimientos conservan sus originales y siguen pendientes de revisión para firmar en modo clínico.
 
 ## Verificar localmente
 
@@ -18,6 +18,8 @@ Definir estas tres variables en el proceso de compilación:
 - `MLREHAB_ACCESS_ORIGIN`: origen HTTPS exacto del nuevo alojamiento, sin ruta ni barra final. Debe ser distinto del origen de la demo.
 - `MLREHAB_SUPABASE_URL`: URL HTTPS del proyecto de pruebas.
 - `MLREHAB_SUPABASE_PUBLISHABLE_KEY`: clave moderna `sb_publishable_…`. Nunca claves secretas o `service_role`.
+
+La compilación no local también requiere `MLREHAB_PRIVACY_PROFILE`: JSON con `name`, `registration`, `address` y `email` para generar `patient-information.pdf`. Mantener el perfil real en la configuración privada del alojamiento, fuera del repositorio público. La compilación local usa datos sintéticos. Desde Acceso se descarga la información de privacidad para entregar al paciente. Las instrucciones históricas de preparación que siguen no sustituyen el estado vigente enlazado arriba.
 
 Ejecutar `npm run build:access`. El único directorio publicable es `clinical/access-dist`, ignorado por Git. No alojar la raíz del repositorio. La compilación genera HTML, CSS, el SDK empaquetado y `_headers`, sin CDN, scripts inline ni mapas de fuentes.
 

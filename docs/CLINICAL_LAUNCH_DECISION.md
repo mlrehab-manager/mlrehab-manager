@@ -1,5 +1,7 @@
 # Puesta en marcha · revisión de cierre
 
+**Estado vigente, 13 de diciembre de 2026:** se ha ejecutado la habilitación técnica solicitada por el titular, después de conservar íntegro el conjunto declarado ficticio en un archivo administrativo privado y verificar la transición. La cuenta habitual está en `clinical`; recuperación permanece en `test`. La versión privada 31 restaura el formato original y añade información de privacidad con perfil privado. Los seis modelos continúan pendientes de revisión y bloqueados para firma clínica. La habilitación no aprueba condiciones de proveedores ni certifica cumplimiento. Véase [el resultado verificado y sus límites](../clinical/CLINICAL_ACTIVATION.md). El contenido siguiente es el historial de preparación, no una instrucción pendiente para repetir la operación.
+
 23 de noviembre de 2026. Solicitud del titular: cerrar los pendientes para trabajar con MLREHAB. Alcance: fisioterapeuta autónomo individual en España, desde iPad y Windows. La aplicación privada publicada sigue en versión 19 y el perfil habitual permanece en modo de prueba.
 
 ## Comprobado y cerrado en esta revisión

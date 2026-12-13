@@ -1,5 +1,7 @@
 # Prioridades para la primera versión clínica
 
+**Actualización del 13 de diciembre de 2026:** el circuito, copias, recuperación y transición técnica están implementados. La cuenta habitual está en modo clínico con conjunto activo vacío y archivo privado íntegro de las pruebas, por petición del titular. La información de privacidad incluye el perfil privado proporcionado. Los consentimientos originales siguen pendientes de revisión y su firma está bloqueada. Las decisiones del responsable sobre condiciones de proveedores/custodia y sus obligaciones no quedan certificadas por la activación. Véase [el estado vigente](../clinical/CLINICAL_ACTIVATION.md). Lo que sigue conserva las prioridades e hitos históricos.
+
 El propietario pide acelerar el uso profesional y confirma que es autónomo y ejerce a título individual en España, solo desde su iPad y ordenador. Se prioriza el circuito mínimo de pacientes, agenda, historia, sesiones y recuperación. No se añaden funciones para equipos ni se priorizan nuevas mejoras visuales o informes. El entorno actual sigue admitiendo únicamente datos ficticios.
 
 | Orden | Trabajo que bloquea el uso real                                                               | Resultado verificable necesario                                                                                                                                                                                                                                                                                         |

@@ -1,4 +1,12 @@
-# Preparación de la versión clínica · fase 1
+# MLREHAB · aplicación privada
+
+**Estado a 13 de diciembre de 2026: modo clínico técnico activado en la cuenta habitual.** La versión privada 31 recupera el formato original de los consentimientos y permite descargar la información de privacidad con el perfil profesional configurado exclusivamente en el Site privado. El conjunto ficticio se ha conservado íntegro en un archivo administrativo privado antes de abrir una agenda e historias vacías; cuenta, contraseña y MFA permanecen. La demo pública sigue separada. Véase [la activación verificada](CLINICAL_ACTIVATION.md).
+
+Los seis modelos de consentimiento continúan pendientes de revisión por decisión del titular; su firma sigue bloqueada en modo clínico. La habilitación técnica no certifica el cumplimiento normativo ni sustituye las decisiones del responsable sobre proveedores, custodia, información y conservación. No se ha contratado un servicio o aceptado condiciones nuevas en su nombre.
+
+## Historial de preparación
+
+Los apartados siguientes describen las fases anteriores; el estado vigente figura arriba y en [PROJECT_STATUS.md](verification/PROJECT_STATUS.md).
 
 **Estado: base de desarrollo, no apta aún para datos reales.** La demo publicada no se modifica ni se conecta a esta base. El usuario ya ha creado y conectado un proyecto gratuito de pruebas. Las doce migraciones se han instalado y verificado; se ha admitido exclusivamente la cuenta Auth creada por el usuario y se ha comprobado el cierre del registro. No se han activado pagos. Consulta [el estado verificado](verification/PROJECT_STATUS.md).
 
