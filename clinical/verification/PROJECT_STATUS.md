@@ -1,6 +1,6 @@
-# Estado verificado · 24 de noviembre de 2026
+# Estado verificado · 13 de diciembre de 2026
 
-La versión privada 23 organiza MLREHAB como una aplicación con Inicio, Agenda, Pacientes, Ejercicios, Copias y Acceso. La lista de pacientes y las citas del calendario abren pestañas nuevas del navegador; la lista/semana permanece en la principal y el cierre espera la confirmación del guardado. Conserva identificación/historias/sesiones y recuperación v6 con activación administrada. El titular es autónomo individual en España y utilizará iPad y Windows. Las cuentas alojadas permanecen en `test`; no se han habilitado pacientes reales ni se ha modificado la demo pública.
+La versión privada 24 organiza MLREHAB como una aplicación con Inicio, Agenda, Pacientes, Ejercicios, Copias y Acceso. La lista de pacientes y las citas del calendario abren pestañas nuevas del navegador; la lista/semana permanece en la principal y el cierre espera la confirmación del guardado. Conserva identificación/historias/sesiones y recuperación v6 con activación administrada. El titular es autónomo individual en España y prioriza iPad con Safari y un futuro Mac por Navidad. El ensayo histórico de Windows se conserva. Las cuentas alojadas permanecen en `test`; no se han habilitado pacientes reales ni se ha modificado la demo pública.
 
 ## Interfaz privada
 
@@ -22,7 +22,7 @@ El tipo se guarda por cita: primera visita (azul), seguimiento (verde salvia), g
 
 ## Copias y custodia
 
-Procedimiento manual definido a petición del titular: final de cada jornada con cambios y antes de modificaciones importantes; comprobar desde el destino, segunda copia independiente, frase separada recuperable, dos recientes verificadas y una anterior con restauración ensayada, ensayo mensual aislado. [Procedimiento y límites](../../docs/CLINICAL_BACKUP_OPERATIONS.md). Las instrucciones descargables incluyen carpeta local de Windows fuera de OneDrive/iCloud y se pueden conservar fuera de la app.
+Procedimiento manual definido a petición del titular: final de cada jornada con cambios y antes de modificaciones importantes; comprobar desde el destino, segunda copia independiente, frase separada recuperable, dos recientes verificadas y una anterior con restauración ensayada, ensayo mensual aislado. [Procedimiento y límites](../../docs/CLINICAL_BACKUP_OPERATIONS.md). Las instrucciones descargables incluyen carpeta local del Mac fuera de iCloud Drive y se pueden conservar fuera de la app.
 
 Tras comprobar localmente un archivo v5/v6 del modo actual, el titular puede registrar fecha, exportación propia, huella del archivo cifrado, destino acotado y declaraciones de custodia. Es un envío explícito de metadatos; no sube archivo, frase o contenido clínico. AAL2/sesión/admisión y propietario se verifican en servidor. Reintentos idempotentes, aislamiento por modo y limpieza al salir. La última comprobación se consulta expresamente, sin afirmar restauración, sincronización observada o cobertura de cambios posteriores.
 
@@ -46,12 +46,12 @@ Los ensayos [clínico v6](CLINICAL_SERVICE_RECOVERY_REPORT.json) y [legado v5](S
 
 ## Publicación
 
-Site propietario privado, versión 23, commit `c3396b340ddeda6fa92089379a4591d78c372a1c`, despliegue `appgprj_6af467bd2ea48191b8f375cccd1d7195~appgdep_13c5c9228004819187a25e2788349310`, completado. Una cuenta propietaria, sin grupos/editores.
+Site propietario privado, versión 24, commit `7618c3e70a0f29ea0192bfbe19def261a50e5a5e`, despliegue `appgdep_6b1e802099f88191b4e03b0d88d6f68e`, completado. Una cuenta propietaria, sin grupos/editores.
 
 - Habitual: https://mlrehab-acceso-pruebas.mauvegem514.chatgpt.site
 - Recuperación: https://mlrehab-acceso-pruebas.mauvegem514.chatgpt.site/recovery/
 
-Worker verificado: rutas, separación de backends/CSP, manifest/icono binario/guía, redirección, HEAD y rechazo de escritura. Las catorce respuestas HTTPS coinciden con los artefactos y mantienen no-store, no-referrer, nosniff, DENY y frame-ancestors. No hay navegador administrado disponible para QA del Site alojado; no se sustituye por pruebas con credenciales reales.
+Worker verificado: rutas, separación de backends/CSP, manifest/icono binario/guía, redirección, HEAD y rechazo de escritura. La versión 23 verificó catorce respuestas HTTPS coincidentes con los artefactos, con no-store, no-referrer, nosniff, DENY y frame-ancestors. La actualización Apple comprueba el Worker compilado y las guías; las pruebas de motor se ejecutan en CI. No hay navegador administrado disponible para QA del Site alojado; no se sustituye por pruebas con credenciales reales.
 
 ## Lo confirmado y lo pendiente
 
@@ -66,3 +66,9 @@ La revisión de proveedores conserva las fuentes del día 22 y el día 23 vuelve
 El [informe de cierre](CLOSING_REVIEW.json) conserva con sus fechas las consultas de configuración, permisos, avisos y recuentos del día 22. La última consulta del día 23 observa dos comprobaciones: la de Windows es posterior, selecciona carpeta local y coincide en archivo/propietario/exportación con la del iPad. El paso operativo se registra como completado para el archivo ficticio bajo las declaraciones del titular. No se incluyen textos de pacientes, archivos o secretos.
 
 La [decisión de puesta en marcha](../../docs/CLINICAL_LAUNCH_DECISION.md) concreta los registros afectados por una eventual retirada de pruebas, manteniendo cuenta/MFA. El titular ya ha confirmado registros inventados, recuperación de frase y el recorrido desde Windows, respaldado por la comprobación vinculada. La revisión de la operación destructiva y la decisión de adecuación de proveedores continúan pendientes. La actualización de interfaz publicada no retira registros ni cambia el perfil, el esquema o la configuración Auth del proveedor. La coordinación entre pestañas se realiza en el cliente.
+
+## Retorno y alcance Apple · 13 de diciembre
+
+El titular confirma revisión de proveedores pendiente y cambia el alcance a iPad como principal y futuro Mac. Confirma la apertura de citas en una pestaña nueva en su iPad; se está comprobando el guardado y la reapertura. Los dos proyectos se encontraban pausados y se han reanudado conservando sus datos/configuración, sin cambiar plan o facturación. Ambos están operativos y en modo test, con doce tablas RLS, cero permisos cliente de tabla y veinticuatro RPC invoker; no hay eventos de activación. Los recuentos habituales son ahora cinco pacientes, siete citas y dos sesiones: no se reutilizarán los recuentos de noviembre para una eventual limpieza. La [evidencia Apple](APPLE_STATUS.json) conserva las consultas y límites.
+
+Las guías descargables pasan a Safari/iPad y Finder/Mac. La carpeta local del futuro Mac no se da por verificada. Se añaden treinta recorridos críticos de WebKit en perfiles de iPad y Mac a la CI, separados de la batería anterior. La comprobación en hardware Apple sigue siendo manual. Antes de una transición se revalidarán la copia actual, los registros afectados y la autorización concreta; no se ha borrado o convertido información.

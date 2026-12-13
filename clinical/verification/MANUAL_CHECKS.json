@@ -63,7 +63,7 @@
     "billing_changed": false,
     "holder_planning_reported_on": "2026-11-22",
     "previously_planned_review_month": "2026-12",
-    "holder_current_plan": "Llamará el 23 de noviembre de 2026; la revisión de proveedores sigue pendiente.",
+    "holder_current_plan": "Revisión de proveedores pendiente, confirmado el 13 de diciembre de 2026.",
     "holder_confirmation_received": false,
     "holder_latest_statement": "Solicita comenzar con pacientes reales el 23 de noviembre y prevé disponer de protección de datos en un par de días; aún no confirma revisión/custodia/activación.",
     "sites_account_category": "individual_plus_or_pro_holder_confirmed",
@@ -75,8 +75,8 @@
   },
   "independent_mfa_reserve": "deferred_by_holder",
   "clinical_ready": false,
-  "updated_on": "2026-11-24",
-  "latest_site_version_available": 23,
+  "updated_on": "2026-12-13",
+  "latest_site_version_available": 24,
   "usage_scope": "single_practitioner",
   "clinical_activation_automatic": false,
   "existing_agenda": "iPhone Calendar (holder clarification)",
@@ -104,7 +104,10 @@
   },
   "patient_dedicated_screen_and_finish_save": "superseded_by_browser_tabs_at_holder_request_2026-11-23",
   "patient_browser_tabs_and_confirmed_save_close": "not_yet_tested_by_holder",
-  "calendar_appointment_tabs_and_treatment_save_close": "not_yet_tested_by_holder_after_calendar_fix",
+  "calendar_appointment_tabs_and_treatment_save_close": "opening_confirmed_save_and_reopen_pending_2026-12-13",
   "calendar_opening_issue_reported_on": "2026-11-24",
-  "current_browser_for_calendar_test": "Safari on iPad (holder confirmed)"
+  "current_browser_for_calendar_test": "Safari on iPad (holder confirmed)",
+  "current_usage_devices": "iPad; future Mac around Christmas",
+  "priority_browser": "Safari",
+  "mac_custody_check": "not_yet_performed"
 }

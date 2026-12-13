@@ -1,5 +1,5 @@
 MLREHAB MANAGER — GUARDADO Y RECUPERACIÓN DE COPIAS
-22 de noviembre de 2026
+13 de diciembre de 2026
 Guarda estas instrucciones fuera de la app. No contienen datos de pacientes.
 
 RUTINA MANUAL
@@ -8,12 +8,16 @@ Al terminar una jornada con cambios y antes de una actualización importante:
 1. Guarda las fichas, citas, sesiones y ejercicios pendientes.
 2. En Copias, crea el archivo cifrado y guárdalo en el destino elegido.
 3. Vuelve a abrir el archivo desde ese destino y pulsa Comprobar archivo con su frase.
-4. Conserva otra copia fuera de la misma cuenta de sincronización: carpeta local del ordenador fuera de iCloud/OneDrive, o soporte desconectado y protegido.
+4. Conserva otra copia fuera de la misma cuenta de sincronización: carpeta local del Mac fuera de iCloud Drive, o soporte desconectado y protegido.
 5. Guarda la frase separada de los archivos, recuperable sin el iPad. No la envíes por chat.
 6. Registra la comprobación en MLREHAB y marca solo los pasos que ya has hecho.
 
-SEGUNDA COPIA EN WINDOWS
-Pulsa Windows + R, escribe %USERPROFILE% y acepta. Crea una carpeta llamada MLREHAB-Copias en esa ubicación, fuera de OneDrive e iCloud. Guarda ahí el archivo cifrado y comprueba que la carpeta no está sincronizada con esas cuentas. Desde MLREHAB en Windows, abre Copias y comprueba ese mismo archivo con su frase. Después puedes registrar los pasos completados. El archivo cifrado y su frase deben seguir separados.
+USO EN IPAD Y MAC
+Abre MLREHAB en Safari. Mantén abierta la pestaña principal mientras editas fichas o tratamientos en sus pestañas nuevas. Guarda antes de recargar o cerrar. En el iPad, el acceso añadido a Inicio puede necesitar abrirse en Safari para mantener vinculadas las pestañas.
+
+SEGUNDA COPIA CUANDO TENGAS EL MAC
+En Finder, abre Ir > Inicio (Mayúsculas + Comando + H). Crea MLREHAB-Copias directamente en tu carpeta de inicio, fuera de iCloud Drive y de Escritorio o Documentos si se sincronizan. Comprueba que ninguna otra aplicación sincroniza esa carpeta. Guarda ahí el archivo cifrado y compruébalo desde Copias en MLREHAB con Safari y la misma frase, recuperada de su lugar separado. Registra solo entonces la copia independiente y la comprobación en otro dispositivo. Usa una cuenta protegida y comprueba el cifrado del disco (FileVault) como parte de la custodia. El archivo cifrado y su frase deben seguir separados.
+Mientras uses solo el iPad, no marques la comprobación en otro dispositivo sin haberla realizado. Conserva las copias ya verificadas hasta comprobar el nuevo destino.
 
 CONSERVACIÓN
 Conserva dos copias recientes comprobadas y una anterior que haya superado un ensayo de restauración. Sustituye una antigua después de comprobar la nueva. Nunca borres la única copia válida para liberar espacio. No hay borrado ni copia automática. Esta rotación no autoriza eliminar historias clínicas.

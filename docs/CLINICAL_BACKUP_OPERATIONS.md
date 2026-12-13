@@ -1,6 +1,6 @@
 # Conservación y recuperación de copias
 
-Actualizado el 23 de noviembre de 2026. Responsable operativo: el titular autónomo, único usuario de MLREHAB. El ensayo del mismo archivo desde iPad y Windows está completado con declaraciones del titular y registros vinculados. La revisión de proveedores sigue pendiente y la cuenta alojada continúa en pruebas.
+Actualizado el 13 de diciembre de 2026. Responsable operativo: el titular autónomo, único usuario de MLREHAB. El ensayo del mismo archivo desde iPad y Windows está completado con declaraciones del titular y registros vinculados. La revisión de proveedores sigue pendiente y la cuenta alojada continúa en pruebas.
 
 ## Rutina acordada para las pruebas
 
@@ -42,3 +42,9 @@ Los ensayos sintéticos de datos y de servicios tienen informes separados en `cl
 La consulta administrativa del 23 de noviembre a las 17:08 de Madrid observa dos comprobaciones. La última se guardó a las 17:07 (16:07 UTC), con destino local del ordenador y vinculada al mismo archivo/exportación del día 22. Se conserva la declaración anterior del iPad como registro histórico. El nuevo registro y el contexto de Windows resuelven el paso operativo que estaba pendiente; no convierten retrospectivamente la declaración anterior en una observación física.
 
 Los tipos de visita se incluyen como campo opcional de citas/versiones en copias v5/v6. Los formatos anteriores siguen leyéndose y restaurándose sin asignar retrospectivamente una clasificación. Los ensayos sintéticos no sustituyen la apertura del archivo concreto del titular desde el destino independiente.
+
+## Dispositivos Apple acordados el 13 de diciembre
+
+El titular cambia el uso previsto a iPad como dispositivo principal y Mac cuando lo adquiera por Navidad. El ensayo histórico de Windows se conserva como evidencia; el destino local del futuro Mac aún no se ha comprobado. Safari es el navegador prioritario. Para fichas y tratamientos en pestañas vinculadas, mantener abierta la principal y usar Safari si el modo instalado no conserva el vínculo.
+
+En el Mac, crear `MLREHAB-Copias` directamente en Finder → Ir → Inicio, fuera de iCloud Drive y de Escritorio/Documentos sincronizados. Revisar la protección de la cuenta y el cifrado del disco, guardar el archivo cifrado y comprobarlo desde ese destino con la frase separada. Registrar el nuevo destino solo tras realizar los pasos. La sincronización del mismo iCloud no es una segunda copia independiente. Conservar los destinos anteriores hasta comprobar el nuevo. La revisión de proveedores continúa pendiente, según confirma el titular ese día.

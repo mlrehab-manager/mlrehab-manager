@@ -1,0 +1,82 @@
+{
+  "recorded_on": "2026-12-13",
+  "timezone": "Europe/Madrid",
+  "scope": "single_practitioner_Spain",
+  "primary_device": "iPad",
+  "planned_device": "Mac expected around Christmas; not yet available",
+  "priority_browser": "Safari",
+  "prior_windows_backup_evidence_preserved": true,
+  "mac_independent_copy_verified": false,
+  "holder_safari_calendar_tab_acceptance": "opening_confirmed_by_holder_2026-12-13",
+  "provider_review": "pending_holder_confirmed_2026-12-13",
+  "clinical_activated": false,
+  "paused_projects_resumed_in_place": true,
+  "billing_or_plan_changed": false,
+  "credentials_or_patient_contents_collected": false,
+  "working": {
+    "project_ref": "jrrnvjrwrphmconrkayc",
+    "status": "ACTIVE_HEALTHY",
+    "observed_at": "2026-12-13T11:20:05.786801+00:00",
+    "data_mode": "test",
+    "patients": 5,
+    "appointments": 7,
+    "sessions": 2,
+    "backup_checks": 2,
+    "mode_events": 0,
+    "tables": 12,
+    "rls_tables": 12,
+    "client_table_grants": 0,
+    "public_invoker_rpcs": 24,
+    "public_definer_rpcs": 0
+  },
+  "recovery": {
+    "project_ref": "wtlwhokxgskktjcqqtzn",
+    "status": "ACTIVE_HEALTHY",
+    "observed_at": "2026-12-13T11:21:08.32046+00:00",
+    "data_mode": "test",
+    "patients": 2,
+    "appointments": 1,
+    "sessions": 1,
+    "backup_checks": 0,
+    "mode_events": 0,
+    "tables": 12,
+    "rls_tables": 12,
+    "client_table_grants": 0,
+    "public_invoker_rpcs": 24,
+    "public_definer_rpcs": 0
+  },
+  "project_issues": {
+    "checks_complete": ["security", "performance", "health"],
+    "critical_issues": 0,
+    "known_warning": "auth_leaked_password_protection",
+    "docs_url": "https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection"
+  },
+  "automated_apple_checks": {
+    "runner": "Playwright WebKit",
+    "profiles": ["Safari-iPad", "Safari-Mac"],
+    "cases_selected": 30,
+    "executed_locally": false,
+    "github_ci": "pending",
+    "real_Apple_hardware_qa": false
+  },
+  "limits": [
+    "Project resumption is not a restore drill or clinical activation",
+    "The current test-mode marker does not establish that all typed content is fictional",
+    "November backup receipts do not establish coverage of subsequent changes",
+    "Mac purchase and physical custody remain holder actions"
+  ],
+  "site": {
+    "version": 24,
+    "url": "https://mlrehab-acceso-pruebas.mauvegem514.chatgpt.site",
+    "private_source_commit": "7618c3e70a0f29ea0192bfbe19def261a50e5a5e",
+    "deployment_id": "appgdep_6b1e802099f88191b4e03b0d88d6f68e",
+    "status": "succeeded",
+    "audience": "owner_only"
+  },
+  "local_checks": {
+    "recovery_cases_passed": 6,
+    "format_passed": true,
+    "compiled_worker_and_both_routes_passed": true
+  },
+  "holder_safari_treatment_save_and_reopen": "pending"
+}

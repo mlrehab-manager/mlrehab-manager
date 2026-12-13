@@ -18,7 +18,8 @@
     "verify:backup-restore": "node clinical/backups/verify-restoration.mjs",
     "test:recovery": "node --test clinical/recovery/*.test.mjs",
     "verify:service-recovery": "node clinical/recovery/verify-services.mjs",
-    "verify:clinical-service-recovery": "node clinical/recovery/verify-services.mjs --clinical"
+    "verify:clinical-service-recovery": "node clinical/recovery/verify-services.mjs --clinical",
+    "test:access:apple": "npm run build:access:test && playwright test --config clinical/access-tests/apple.config.cjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.119.0"

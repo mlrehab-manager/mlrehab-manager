@@ -1,5 +1,5 @@
 MLREHAB — ALMACENAMIENTO Y CUSTODIA DE COPIAS
-Revisión de 22 de noviembre de 2026. Uso individual en España.
+Revisión operativa de 13 de diciembre de 2026. Uso individual en España, iPad y futuro Mac. Las fuentes contractuales conservan su revisión anterior; la decisión de proveedores sigue pendiente.
 Documento de trabajo; no es una certificación de cumplimiento ni activa la cuenta clínica.
 
 LO IDENTIFICADO
@@ -11,7 +11,7 @@ CONDICIONES: QUÉ GUARDAR Y QUÉ ACLARAR
 2. Revisa el apartado 4(d) del DPA de Supabase: se refiere a los consentimientos explícitos necesarios para datos sensibles. Aclara su encaje con la base jurídica aplicable a la asistencia sanitaria en España, sin sustituirlo por una casilla genérica. La guía de la AEPD distingue el consentimiento sanitario y la legitimación del tratamiento.
 3. Documenta soporte, transferencias y salvaguardas aplicables al uso concreto. Frankfurt no equivale a residencia europea exclusiva de todo el proveedor.
 4. Decide cómo operar con los límites y posibles pausas de Free: el proveedor no incluye las copias diarias de planes superiores. La copia externa de MLREHAB es manual. No se ha cambiado el plan ni contratado pagos.
-5. El destino de copias clínicas también necesita una decisión. iCloud se ha usado para el ensayo ficticio; no se da por aprobado para historias clínicas. La carpeta local de Windows fuera de sincronización es la segunda copia propuesta y está pendiente de comprobar.
+5. El destino de copias clínicas también necesita una decisión. iCloud se ha usado para el ensayo ficticio; no se da por aprobado para historias clínicas. El 23 de noviembre se registró un ensayo en Windows. El nuevo destino propuesto es una carpeta local protegida del futuro Mac, fuera de iCloud Drive; aún no se ha comprobado ese destino.
 
 ENLACES OFICIALES
 Supabase DPA:
@@ -37,10 +37,11 @@ COMPROBACIÓN AHORA DESDE EL IPAD
 3. En el formulario de comprobación, elige dónde lo has guardado y marca solamente los pasos que hayas realizado. No marques copia independiente ni verificación en otro dispositivo por haberlo abierto dos veces en el mismo iPad.
 4. Conserva la frase separada del archivo y comprueba que puedas recuperarla sin el iPad. No la escribas en el nombre del archivo o en un documento junto a la copia.
 
-CUANDO TENGAS WINDOWS
-1. Descarga ese mismo archivo cifrado. Pulsa Windows + R, escribe %USERPROFILE% y crea MLREHAB-Copias fuera de OneDrive e iCloud. Comprueba que esa carpeta no esté sincronizada con esas cuentas.
-2. Guarda el archivo allí y compruébalo desde MLREHAB en Windows con la misma frase, recuperada de su lugar separado.
-3. Registra entonces la copia independiente y la comprobación en otro dispositivo. Verificar en Windows demuestra apertura de ese archivo; no equivale a restaurar el servidor.
+CUANDO TENGAS EL MAC
+1. En Finder, abre Ir > Inicio (Mayúsculas + Comando + H). Crea MLREHAB-Copias directamente en Inicio, fuera de iCloud Drive y de Escritorio/Documentos sincronizados. Comprueba que ninguna otra aplicación sincroniza esa carpeta y revisa la protección de la cuenta y FileVault.
+2. Guarda ese mismo archivo cifrado allí y compruébalo desde Copias en MLREHAB con Safari, usando la frase recuperada de su lugar separado.
+3. Registra entonces la copia independiente y la comprobación en otro dispositivo. La sincronización del mismo iCloud entre iPad, iPhone y Mac no es una copia independiente. Verificar el archivo no equivale a restaurar el servidor.
+4. Hasta comprobar el destino del Mac, conserva las copias verificadas anteriores. El nuevo dispositivo no invalida el ensayo histórico de Windows; tampoco demuestra que la copia del Mac ya exista.
 
 CONTINUIDAD
 Responsable: tú, único usuario. Copia al final de una jornada con cambios y antes de modificaciones importantes. Conserva dos recientes verificadas y una anterior con restauración ensayada; sustituye una antigua después de comprobar la nueva. Ensaya la restauración mensualmente en destino autorizado, aislado y vacío. No borres la única copia válida ni uses la base habitual como ensayo.
