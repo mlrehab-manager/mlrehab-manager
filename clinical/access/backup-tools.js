@@ -4,7 +4,7 @@ import {
   decryptBackup,
   MAX_BACKUP_FILE_BYTES,
 } from "../backups/crypto.mjs";
-import { validateSnapshot } from "../backups/snapshot.mjs";
+import { validateSnapshot, snapshotDigest } from "../backups/snapshot.mjs";
 const $ = (id) => document.getElementById(id);
 let pendingCheck = null;
 let checkEpoch = 0;
@@ -117,9 +117,10 @@ export function installBackupTools({
         const snapshot = validateSnapshot(data);
         if (
           snapshot.clinician_id !== owner ||
-          isClinicalMode() !== (snapshot.version === 6)
+          isClinicalMode() !== (snapshot.data_mode === "clinical")
         )
           throw new Error();
+        await snapshotDigest(snapshot);
         const encrypted = await encryptBackup(snapshot, phrase);
         if (!isCurrent()) return;
         download(encrypted);
@@ -158,7 +159,13 @@ export function installBackupTools({
         const exportEvent = snapshot.audit_events
           .filter((e) => e.action === "backup.export")
           .at(-1);
-        if (snapshot.version === (isClinicalMode() ? 6 : 5) && exportEvent) {
+        await snapshotDigest(snapshot);
+        if (
+          (snapshot.version === (isClinicalMode() ? 6 : 5) ||
+            (snapshot.version === 7 &&
+              isClinicalMode() === (snapshot.data_mode === "clinical"))) &&
+          exportEvent
+        ) {
           const bytes = await crypto.subtle.digest(
             "SHA-256",
             new TextEncoder().encode(encrypted),
@@ -178,7 +185,7 @@ export function installBackupTools({
           $("backup-custody").hidden = false;
         }
         message(
-          `Archivo verificado: ${snapshot.patients.length} pacientes ficticios, ${snapshot.patient_versions.length} versiones y ${snapshot.audit_events.length} eventos.${snapshot.version >= 2 ? ` Incluye ${snapshot.appointments.length} citas y ${snapshot.sessions.length} sesiones.` : ""}${snapshot.version >= 3 ? ` Incluye ${snapshot.custom_exercises.length} ejercicios propios.` : ""} No se han cambiado datos de la base.`,
+          `Archivo verificado: ${snapshot.patients.length} pacientes ficticios, ${snapshot.patient_versions.length} versiones y ${snapshot.audit_events.length} eventos.${snapshot.version >= 2 ? ` Incluye ${snapshot.appointments.length} citas y ${snapshot.sessions.length} sesiones.` : ""}${snapshot.version >= 3 ? ` Incluye ${snapshot.custom_exercises.length} ejercicios propios.` : ""}${snapshot.version === 7 ? ` Incluye ${snapshot.consents.length} consentimientos y sus modelos, firmas y revocaciones.` : ""} No se han cambiado datos de la base.`,
         );
       } catch {
         if (isCurrent() && attempt === checkEpoch)

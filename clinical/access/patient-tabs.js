@@ -8,11 +8,23 @@ const write = new Set([
   "clinical_patient_archive_test",
   "clinical_appointment_save_typed",
   "clinical_session_save_test",
+  "clinical_consent_sign",
+  "clinical_consent_revoke",
 ]);
 const denied = () => ({ data: null, error: { code: "42501" } });
 
 function allowed(record, name, args) {
   if (name === "clinical_access_check") return args == null;
+  if (
+    [
+      "clinical_consent_list",
+      "clinical_consent_get",
+      "clinical_consent_sign",
+      "clinical_consent_revoke",
+    ].includes(name)
+  )
+    return args?.p_patient_id === record.patientId;
+  if (name === read) return args?.p_id === record.patientId;
   if (!record.appointmentId)
     return (
       [

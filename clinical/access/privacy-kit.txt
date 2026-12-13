@@ -38,7 +38,7 @@ Contacto operativo y recuperación: [RESPONSABLE Y MÉTODO DE CONTACTO / UBICACI
 
 5. CONSENTIMIENTOS INFORMADOS Y FIRMAS
 Se utilizarán los modelos propios revisados por el profesional, con texto legible, identificación y actuación concretas, información suficiente y posibilidad de preguntar, rechazar o retirar el consentimiento cuando corresponda. Para menores o representación, comprobar quién debe prestar el consentimiento conforme al caso; no sustituirlo por una regla automática sobre una edad genérica.
-La información de privacidad y el consentimiento para un tratamiento no son el mismo documento. La firma manuscrita en una pantalla no debe presentarse como firma cualificada ni como comprobación automática de identidad. Deben conservarse el contenido exacto firmado, su versión, la firma y la fecha, y ofrecer una copia. Los modelos propios aún deben incorporarse; esta guía no afirma que la función de firma ya esté disponible.
+La información de privacidad y el consentimiento para un tratamiento no son el mismo documento. La firma manuscrita en una pantalla no debe presentarse como firma cualificada ni como comprobación automática de identidad. Deben conservarse el contenido exacto firmado, su versión, la firma y la fecha, y ofrecer una copia. Los seis modelos propios se conservan en su versión original y permiten ensayos de firma con datos ficticios. El titular ha dejado su revisión pendiente; no se habilita su firma en modo clínico hasta que exista una versión revisada.
 
 FUENTES CONSULTADAS EL 13-12-2026
 Guía AEPD para profesionales sanitarios (información, bases jurídicas, DPD individual, RAT, riesgos y derechos):

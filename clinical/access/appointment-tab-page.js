@@ -1,6 +1,7 @@
 import { installAppShell } from "./app-shell.js";
 import { setDataMode, modeText } from "./data-mode.js";
 import { connectPatientTab } from "./patient-tabs.js";
+import { installConsentTools } from "./consent-tools.js";
 import {
   installAgendaTools,
   clearAgendaData,
@@ -14,6 +15,8 @@ import {
 const $ = (id) => document.getElementById(id);
 
 export async function installAppointmentTabPage() {
+  let consents;
+  const pending = () => hasAgendaChanges() || Boolean(consents?.hasChanges());
   let active = false,
     busy = false,
     epoch = 0;
@@ -31,6 +34,7 @@ export async function installAppointmentTabPage() {
   const bridge = connectPatientTab((reason) => {
     epoch++;
     active = false;
+    consents?.clear();
     clearAgendaData();
     clearCustomExerciseData();
     $("complete").hidden = true;
@@ -57,7 +61,7 @@ export async function installAppointmentTabPage() {
         .forEach((button) => {
           button.disabled = false;
         });
-      bridge.draft(hasAgendaChanges());
+      bridge.draft(pending());
     }
   }
   const patientId = await bridge.ready;
@@ -108,9 +112,7 @@ export async function installAppointmentTabPage() {
     onFinish: () => bridge.close(),
   });
   for (const type of ["input", "change"])
-    $("agenda-editor").addEventListener(type, () =>
-      bridge.draft(hasAgendaChanges()),
-    );
+    $("agenda-editor").addEventListener(type, () => bridge.draft(pending()));
   const bar = document.createElement("div");
   bar.className = "patient-finish-bar";
   const finish = document.createElement("button");
@@ -138,4 +140,13 @@ export async function installAppointmentTabPage() {
   }
   retry.addEventListener("click", open);
   await open();
+  if (active)
+    consents = installConsentTools({
+      client,
+      patientId,
+      host: $("agenda-editor"),
+      isAuthorized: () => active,
+      hasOtherChanges: hasAgendaChanges,
+      onDirty: () => bridge.draft(pending()),
+    });
 }

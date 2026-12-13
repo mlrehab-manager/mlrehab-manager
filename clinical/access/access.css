@@ -1498,3 +1498,113 @@ body.is-authorized[data-view="agenda"] #agenda-panel {
   border-radius: 14px;
   margin: 20px 0;
 }
+
+/* The document occupies its own view on iPad; no clinical navigation is shown. */
+.consent-panel {
+  margin-top: 1.5rem;
+  border-top: 1px solid var(--border, #d6d0c8);
+  padding-top: 1rem;
+}
+.consent-dialog {
+  inset: 0;
+  box-sizing: border-box;
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 1.5rem max(1rem, calc((100vw - 960px) / 2));
+  overflow-y: auto;
+  background: #f7f4ef;
+  color: #242424;
+  border: 0;
+  overscroll-behavior: contain;
+}
+.consent-dialog::backdrop {
+  background: #171717;
+}
+.consent-dialog form {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+.consent-dialog label {
+  display: grid;
+  gap: 0.4rem;
+}
+.consent-dialog input:not([type="checkbox"]),
+.consent-dialog textarea {
+  box-sizing: border-box;
+  width: 100%;
+}
+.consent-dialog textarea {
+  min-height: 5rem;
+}
+.consent-dialog button {
+  min-height: 44px;
+  margin: 0.25rem;
+}
+.consent-model-list,
+.consent-actions,
+.consent-pages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+.consent-pages {
+  position: sticky;
+  top: -1.5rem;
+  padding: 0.5rem;
+  background: #eee9e1;
+  z-index: 1;
+  justify-content: center;
+}
+.consent-viewer {
+  margin: 1rem 0;
+}
+.consent-viewer > canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+  background: white;
+  border: 1px solid #d6d0c8;
+}
+.consent-signatures {
+  margin: 1rem 0;
+}
+.consent-ink {
+  margin: 1rem 0;
+}
+.consent-ink canvas {
+  display: block;
+  width: min(100%, 512px);
+  height: auto;
+  background: #fff;
+  border: 1px solid #8e8880;
+  border-radius: 0.4rem;
+  touch-action: none;
+  user-select: none;
+}
+.consent-signatures.is-saving,
+.consent-signatures.has-submission .consent-ink canvas {
+  pointer-events: none;
+}
+.consent-dialog .consent-ack {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  margin: 1rem 0;
+}
+.consent-ack input {
+  min-width: 24px;
+  min-height: 24px;
+}
+@media (max-width: 500px) {
+  .consent-dialog {
+    padding: 1rem;
+  }
+  .consent-pages {
+    top: -1rem;
+  }
+}

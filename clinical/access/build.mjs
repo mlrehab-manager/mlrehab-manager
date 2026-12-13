@@ -1,5 +1,7 @@
 import { build } from "esbuild";
 import { readFile, writeFile, mkdir, copyFile } from "node:fs/promises";
+import { createRequire } from "node:module";
+import { buildConsents } from "./build-consents.mjs";
 
 const origin = process.env.MLREHAB_ACCESS_ORIGIN;
 const url = process.env.MLREHAB_SUPABASE_URL;
@@ -74,7 +76,7 @@ await build({
     SUPABASE_KEY: JSON.stringify(key),
   },
 });
-const csp = `default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; manifest-src 'self'; connect-src ${url}; base-uri 'none'; form-action 'none'; object-src 'none'`;
+const csp = `default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self' data:; manifest-src 'self'; connect-src 'self' ${url}; base-uri 'none'; form-action 'none'; object-src 'none'`;
 const html = (
   await readFile(new URL("./index.html", import.meta.url), "utf8")
 ).replace("__CSP__", csp);
@@ -91,6 +93,16 @@ for (const name of [
   "privacy-kit.txt",
 ])
   await copyFile(new URL(`./${name}`, import.meta.url), new URL(name, out));
+await buildConsents(out, { local });
+await copyFile(
+  createRequire(import.meta.url).resolve("pdfjs-dist/build/pdf.worker.min.mjs"),
+  new URL("pdf.worker.min.mjs", out),
+);
+for (const name of ["NotoSans-Regular.ttf", "FONT-LICENSE.txt"])
+  await copyFile(
+    new URL(`./consent-assets/${name}`, import.meta.url),
+    new URL(name, out),
+  );
 // Hosting must actually serve these HTTP headers; the meta CSP cannot prevent framing.
 await writeFile(
   new URL("_headers", out),

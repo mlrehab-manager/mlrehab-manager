@@ -6,9 +6,12 @@ import {
   hasPatientChanges,
 } from "./patient-tools.js";
 import { connectPatientTab } from "./patient-tabs.js";
+import { installConsentTools } from "./consent-tools.js";
 
 const $ = (id) => document.getElementById(id);
 export async function installPatientTabPage() {
+  let consents;
+  const pending = () => hasPatientChanges() || Boolean(consents?.hasChanges());
   let epoch = 0,
     active = false,
     busy = false;
@@ -26,6 +29,7 @@ export async function installPatientTabPage() {
   const bridge = connectPatientTab((reason) => {
     epoch++;
     active = false;
+    consents?.clear();
     clearPatientData();
     $("complete").hidden = true;
     message(reason || "El acceso ha terminado. Vuelve a la pestaña principal.");
@@ -51,7 +55,7 @@ export async function installPatientTabPage() {
         .forEach((b) => {
           b.disabled = false;
         });
-      bridge.draft(hasPatientChanges());
+      bridge.draft(pending());
     }
   }
   const patientId = await bridge.ready;
@@ -104,7 +108,7 @@ export async function installPatientTabPage() {
     onFinish: () => bridge.close(),
   });
   document.addEventListener("mlrehab:patient-state", () =>
-    bridge.draft(hasPatientChanges()),
+    bridge.draft(pending()),
   );
   const retry = document.createElement("button");
   retry.type = "button";
@@ -119,4 +123,13 @@ export async function installPatientTabPage() {
   }
   retry.addEventListener("click", open);
   await open();
+  if (active)
+    consents = installConsentTools({
+      client,
+      patientId,
+      host: $("patient-editor"),
+      isAuthorized: () => active,
+      hasOtherChanges: hasPatientChanges,
+      onDirty: () => bridge.draft(pending()),
+    });
 }

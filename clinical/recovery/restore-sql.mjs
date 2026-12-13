@@ -1,5 +1,6 @@
 // Administrative, synthetic-only restoration. No endpoint or execution against a URL.
 import { validateSnapshot, snapshotDigest } from "../backups/snapshot.mjs";
+import { MODEL_COLUMNS, CONSENT_COLUMNS } from "../records/consents.mjs";
 const protectedProject = "jrrnvjrwrphmconrkayc";
 const ref = (value) => {
   if (
@@ -21,6 +22,7 @@ const literal = (value) =>
           ? `array[${value.map(literal).join(",")}]::text[]`
           : `E'${String(value).replace(/\\/g, "\\\\").replace(/'/g, "''")}'`;
 const collections = [
+  ["consent_models", "consent_models", MODEL_COLUMNS, "id"],
   [
     "patients",
     "patients",
@@ -124,7 +126,13 @@ const collections = [
     ],
     "id",
   ],
+  ["consents", "consents", CONSENT_COLUMNS, "id"],
 ];
+const activeCollections = (s) =>
+  collections.filter(
+    ([name]) =>
+      s.version >= 7 || !["consent_models", "consents"].includes(name),
+  );
 export function destinationGuard(project) {
   ref(project);
   return `begin;create schema recovery_admin;revoke all on schema recovery_admin from public,anon,authenticated;
@@ -140,8 +148,8 @@ export function snapshotQuery(snapshot) {
     snapshot.format,
     "version",
     snapshot.version,
-    snapshot.version === 6 ? "data_mode" : "test_only",
-    snapshot.version === 6 ? "clinical" : true,
+    snapshot.version >= 6 ? "data_mode" : "test_only",
+    snapshot.version >= 6 ? snapshot.data_mode : true,
     "clinician_id",
     snapshot.clinician_id,
     "created_at",
@@ -149,26 +157,29 @@ export function snapshotQuery(snapshot) {
   ]
     .map(literal)
     .join(",");
-  const lists = collections.map(([name, table, fields, order]) => {
-    const values = fields
-      .filter((f) => f !== "visit_type")
-      .flatMap((f) => [
-        literal(f),
-        f === "payload_json"
-          ? "payload::text"
-          : f === "id" && table === "audit_events"
-            ? "id::text"
-            : f.endsWith("_at")
-              ? `clinical_private.backup_time(${f})`
-              : f,
-      ])
-      .join(",");
-    const type =
-      table === "appointments"
-        ? " || case when visit_type='unclassified' then '{}'::jsonb else jsonb_build_object('visit_type',visit_type) end"
-        : "";
-    return `${literal(name)},(select coalesce(jsonb_agg(jsonb_build_object(${values})${type} order by ${order}),'[]'::jsonb) from clinical_private.${table})`;
-  });
+  const lists = activeCollections(snapshot).map(
+    ([name, table, fields, order]) => {
+      const values = fields
+        .filter((f) => f !== "visit_type")
+        .flatMap((f) => [
+          literal(f),
+          f === "payload_json" &&
+          !["consents", "consent_models"].includes(table)
+            ? "payload::text"
+            : f === "id" && table === "audit_events"
+              ? "id::text"
+              : f.endsWith("_at")
+                ? `clinical_private.backup_time(${f})`
+                : f,
+        ])
+        .join(",");
+      const type =
+        table === "appointments"
+          ? " || case when visit_type='unclassified' then '{}'::jsonb else jsonb_build_object('visit_type',visit_type) end"
+          : "";
+      return `${literal(name)},(select coalesce(jsonb_agg(jsonb_build_object(${values})${type} order by ${order}),'[]'::jsonb) from clinical_private.${table})`;
+    },
+  );
   return `select jsonb_build_object(${root},${lists.join(",")}) as snapshot`;
 }
 export async function recoveryDataSql(
@@ -178,13 +189,13 @@ export async function recoveryDataSql(
 ) {
   ref(project);
   const snapshot = validateSnapshot(input);
-  if (snapshot.version === 6 && allowClinical !== true)
+  if (snapshot.data_mode === "clinical" && allowClinical !== true)
     throw new Error(
       "La restauración clínica requiere una decisión administrativa explícita",
     );
-  if (![4, 5, 6].includes(snapshot.version))
+  if (![4, 5, 6, 7].includes(snapshot.version))
     throw new Error(
-      "Este procedimiento de servicio requiere una copia versión 4, 5 o 6",
+      "Este procedimiento de servicio requiere una copia versión 4, 5, 6 o 7",
     );
   const hash = await snapshotDigest(snapshot),
     expected = JSON.stringify(snapshot),
@@ -196,19 +207,28 @@ export async function recoveryDataSql(
     `insert into recovery_checks select count(*)=1 from recovery_admin.destination where project_ref=${literal(project)} and stage='schema_ready';`,
     `insert into recovery_checks select count(*)=1 from auth.users where id=${identity}::uuid and email_confirmed_at is not null and banned_until is null;`,
     `insert into recovery_checks select not exists(select 1 from clinical_private.authorized_clinicians) and not exists(select 1 from clinical_private.backup_checks) and not exists(select 1 from clinical_private.mode_events) ${collections.map(([, t]) => `and not exists(select 1 from clinical_private.${t})`).join(" ")};`,
-    `insert into clinical_private.authorized_clinicians(user_id,enabled,data_mode) values(${identity},false,${literal(snapshot.version === 6 ? "suspended" : "test")});`,
+    `insert into clinical_private.authorized_clinicians(user_id,enabled,data_mode) values(${identity},false,${literal(snapshot.data_mode === "clinical" ? "suspended" : "test")});`,
   ];
-  for (const [name, table, fields] of collections)
+  for (const [name, table, fields] of activeCollections(snapshot))
     for (const row of snapshot[name]) {
       const columns = fields
-          .map((f) => (f === "payload_json" ? "payload" : f))
+          .map((f) =>
+            f === "payload_json" &&
+            !["consents", "consent_models"].includes(table)
+              ? "payload"
+              : f,
+          )
           .join(","),
         values = fields
           .map(
             (f) =>
               literal(
                 f === "visit_type" ? (row[f] ?? "unclassified") : row[f],
-              ) + (f === "payload_json" ? "::jsonb" : ""),
+              ) +
+              (f === "payload_json" &&
+              !["consents", "consent_models"].includes(table)
+                ? "::jsonb"
+                : ""),
           )
           .join(",");
       sql.push(
@@ -225,7 +245,10 @@ export async function recoveryDataSql(
     sql: sql.join("\n"),
     hash,
     counts: Object.fromEntries(
-      collections.map(([name]) => [name, snapshot[name].length]),
+      activeCollections(snapshot).map(([name]) => [
+        name,
+        snapshot[name].length,
+      ]),
     ),
   };
 }

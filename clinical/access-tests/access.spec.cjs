@@ -32,6 +32,8 @@ async function mockAuth(
   } = {},
 ) {
   let backupCheck = null;
+  const consentRows = [],
+    consentModels = new Map();
   let verified = enrolled;
   let reserveVerified = hasReserve;
   let pendingReserve = false;
@@ -85,7 +87,65 @@ async function mockAuth(
     });
     let body;
     let status = 200;
-    if (path === "/rest/v1/rpc/clinical_backup_check_status") {
+    if (path === "/rest/v1/rpc/clinical_consent_list") {
+      const a = request.postDataJSON();
+      body = consentRows
+        .filter((c) => c.patient_id === a.p_patient_id)
+        .map((c) => ({
+          ...c,
+          label: JSON.parse(consentModels.get(c.model_id).payload_json).label,
+          version: "original-2026-12-13",
+        }));
+    } else if (path === "/rest/v1/rpc/clinical_consent_sign") {
+      const a = request.postDataJSON(),
+        lib = await import("../records/consents.mjs");
+      let row = consentRows.find((c) => c.id === a.p_id);
+      if (!row) {
+        const model_id = await lib.hash(a.p_model_json),
+          time = new Date().toISOString().replace("Z", "000Z");
+        consentModels.set(model_id, {
+          id: model_id,
+          clinician_id: userId,
+          payload_json: a.p_model_json,
+          created_at: time,
+        });
+        row = {
+          id: a.p_id,
+          clinician_id: userId,
+          patient_id: a.p_patient_id,
+          model_id,
+          data_mode: dataMode,
+          payload_json: a.p_payload_json,
+          signed_at: time,
+          revision: 1,
+          revoked_at: null,
+          revocation_json: null,
+          revocation_sha256: null,
+        };
+        row.content_sha256 = await lib.consentHash(row);
+        consentRows.push(row);
+      }
+      body = row;
+    } else if (path === "/rest/v1/rpc/clinical_consent_get") {
+      const a = request.postDataJSON(),
+        c = consentRows.find(
+          (c) => c.id === a.p_id && c.patient_id === a.p_patient_id,
+        );
+      body = { consent: c, model: consentModels.get(c?.model_id) };
+    } else if (path === "/rest/v1/rpc/clinical_consent_revoke") {
+      const a = request.postDataJSON(),
+        c = consentRows.find(
+          (c) => c.id === a.p_id && c.patient_id === a.p_patient_id,
+        ),
+        lib = await import("../records/consents.mjs");
+      Object.assign(c, {
+        revision: 2,
+        revoked_at: new Date().toISOString().replace("Z", "000Z"),
+        revocation_json: a.p_revocation_json,
+      });
+      c.revocation_sha256 = await lib.revocationHash(c);
+      body = c;
+    } else if (path === "/rest/v1/rpc/clinical_backup_check_status") {
       body = { latest: backupCheck };
     } else if (path === "/rest/v1/rpc/clinical_backup_check_record") {
       const a = request.postDataJSON();
@@ -3229,6 +3289,16 @@ test("browser patient port rejects other records and unrelated APIs and never tr
     for (const [id, name, args] of [
       ["probe-backup", "clinical_backup_export_test", {}],
       ["probe-record", "clinical_patient_get", { p_id: other }],
+      ...[
+        "clinical_consent_list",
+        "clinical_consent_get",
+        "clinical_consent_sign",
+        "clinical_consent_revoke",
+      ].map((name, i) => [
+        "probe-consent-" + i,
+        name,
+        { p_patient_id: other, p_id: other },
+      ]),
     ])
       window.testPatientPort.postMessage({
         protocol: "mlrehab-patient-v1",
@@ -3247,7 +3317,7 @@ test("browser patient port rejects other records and unrelated APIs and never tr
           ).length,
       ),
     )
-    .toBe(2);
+    .toBe(6);
   const messages = await child.evaluate(() => window.testPatientMessages);
   const replies = messages.filter(
     (m) => m.type === "result" && m.id.startsWith("probe-"),
@@ -3791,4 +3861,172 @@ test("calendar browser tab clears treatment before its page can remain in browse
   await expect(child.locator("#agenda-editor")).toBeHidden();
   await expect(child.locator("#session-exercise")).toHaveValue("");
   await expect(child.locator("#appointment-patient option")).toHaveCount(0);
+});
+
+async function consentSignatures(child) {
+  for (const name of [
+    "Firma del paciente o representante",
+    "Firma del fisioterapeuta",
+  ]) {
+    const canvas = child.getByRole("img", { name, exact: true });
+    await canvas.scrollIntoViewIfNeeded();
+    const r = await canvas.boundingBox();
+    await child.mouse.move(r.x + 25, r.y + 35);
+    await child.mouse.down();
+    await child.mouse.move(r.x + 130, r.y + 70, { steps: 10 });
+    await child.mouse.move(r.x + 220, r.y + 30, { steps: 10 });
+    await child.mouse.up();
+  }
+  await child.getByLabel("He podido leer el documento completo").check();
+}
+async function prepareConsent(child) {
+  await child.locator("#patient-consents").click();
+  await child
+    .getByRole("button", { name: "Antropometría", exact: true })
+    .click();
+  await child
+    .getByLabel("Diagnóstico", { exact: true })
+    .fill("Diagnóstico ficticio para prueba de firma");
+  await child
+    .getByLabel("Nombre del fisioterapeuta", { exact: true })
+    .fill("Profesional de prueba");
+  await child
+    .getByLabel("Número de colegiado", { exact: true })
+    .fill("FICT-123");
+  await child
+    .getByRole("button", { name: "Mostrar documento para firmar" })
+    .click();
+  await expect(child.getByText("Página 1 de 3", { exact: true })).toBeVisible();
+}
+test("consent document opens completely, captures both signatures, archives and downloads a PDF on iPad", async ({
+  page,
+}) => {
+  const calls = await mockAuth(page);
+  await authorized(page);
+  const child = await openPatient(page);
+  const errors = [];
+  child.on("pageerror", (e) => errors.push(e.message));
+  await prepareConsent(child);
+  await child
+    .getByRole("button", { name: "Página siguiente", exact: true })
+    .click();
+  await expect(child.getByText("Página 2 de 3", { exact: true })).toBeVisible();
+  await child
+    .getByRole("button", { name: "Firmar y archivar", exact: true })
+    .scrollIntoViewIfNeeded();
+  await expect(
+    child.getByRole("button", { name: "Firmar y archivar", exact: true }),
+  ).toBeDisabled();
+  await consentSignatures(child);
+  await child
+    .getByRole("button", { name: "Firmar y archivar", exact: true })
+    .click();
+  await expect(
+    child.getByText(
+      "Firmado y archivado · Integridad de los datos comprobada.",
+      { exact: true },
+    ),
+  ).toBeVisible();
+  const download = child.waitForEvent("download");
+  await child
+    .getByRole("button", { name: "Descargar PDF", exact: true })
+    .click();
+  const file = await download;
+  const bytes = await readFile(await file.path());
+  expect(bytes.subarray(0, 5).toString()).toBe("%PDF-");
+  const { PDFDocument } = await import("pdf-lib");
+  expect((await PDFDocument.load(bytes)).getPageCount()).toBe(3);
+  await child.getByText("Registrar una revocación", { exact: true }).click();
+  await child
+    .getByLabel("Solicitada por", { exact: true })
+    .fill("Paciente ficticio");
+  await child
+    .getByLabel("Motivo o circunstancias", { exact: true })
+    .fill("Solicitud de prueba");
+  await child
+    .getByRole("button", { name: "Registrar revocación", exact: true })
+    .click();
+  await expect(
+    child.getByText(
+      "Revocado · Se conserva el documento original y el registro de revocación.",
+      { exact: true },
+    ),
+  ).toBeVisible();
+  expect(
+    calls.filter((c) => c.path.endsWith("/clinical_consent_sign")),
+  ).toHaveLength(1);
+  expect(
+    await child.evaluate(() => ({
+      local: localStorage.length,
+      session: sessionStorage.length,
+    })),
+  ).toEqual({ local: 0, session: 0 });
+  expect(errors).toEqual([]);
+});
+test("consent drafts block backup and clear from the iPad when the main session closes", async ({
+  page,
+}) => {
+  await mockAuth(page);
+  await authorized(page);
+  const child = await openPatient(page);
+  await prepareConsent(child);
+  await consentSignatures(child);
+  await navigate(page, "backups");
+  await page
+    .locator("#backup-phrase")
+    .fill("frase ficticia para prueba de copia");
+  await page
+    .locator("#backup-confirm")
+    .fill("frase ficticia para prueba de copia");
+  await page.locator("#backup-export button[type=submit]").click();
+  await expect(page.locator("#status")).toContainText("Guarda o descarta");
+  page.once("dialog", (d) => d.accept());
+  await page.getByRole("button", { name: "Salir", exact: true }).click();
+  await expect(child.locator(".consent-dialog")).toHaveCount(0);
+  await expect(child.locator("#patient-name")).toHaveText("");
+});
+test("consent uncertain save retries the same immutable request without changing the displayed ink", async ({
+  page,
+}) => {
+  const calls = await mockAuth(page);
+  await authorized(page);
+  let fail = true,
+    firstRequest;
+  await page.route("**/rest/v1/rpc/clinical_consent_sign", async (route) => {
+    if (fail) {
+      fail = false;
+      firstRequest = route.request().postData();
+      await route.abort();
+    } else await route.fallback();
+  });
+  const child = await openPatient(page);
+  await prepareConsent(child);
+  await consentSignatures(child);
+  await child
+    .getByRole("button", { name: "Firmar y archivar", exact: true })
+    .click();
+  await expect(
+    child.getByRole("button", { name: "Reintentar archivo", exact: true }),
+  ).toBeEnabled();
+  await expect(
+    child.getByRole("button", {
+      name: "Volver a los datos y borrar firmas",
+      exact: true,
+    }),
+  ).toBeDisabled();
+  await child
+    .getByRole("button", { name: "Reintentar archivo", exact: true })
+    .click();
+  await expect(
+    child.getByText(
+      "Firmado y archivado · Integridad de los datos comprobada.",
+      { exact: true },
+    ),
+  ).toBeVisible();
+  expect(
+    calls.filter((c) => c.path.endsWith("/clinical_consent_sign")),
+  ).toHaveLength(1);
+  expect(
+    calls.find((c) => c.path.endsWith("/clinical_consent_sign")).postBody,
+  ).toBe(firstRequest);
 });

@@ -4,6 +4,7 @@ import { mkdtemp, mkdir, writeFile, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { buildRecoveryAccess } from "./build-access.mjs";
+import { CONSENT_ASSET_NAMES } from "../records/consent-layouts.mjs";
 async function setup(fail = false) {
   const root = await mkdtemp(join(tmpdir(), "mlrehab-recovery-build-"));
   await mkdir(join(root, "src"));
@@ -18,6 +19,7 @@ async function setup(fail = false) {
     "backup-guide.txt",
     "storage-guide.txt",
     "privacy-kit.txt",
+    ...CONSENT_ASSET_NAMES,
   ];
   for (const n of names)
     await writeFile(join(root, "access-dist", n), "original " + n);

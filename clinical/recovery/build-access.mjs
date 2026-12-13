@@ -3,6 +3,7 @@ import { readFile, writeFile, mkdir, rm } from "node:fs/promises";
 import { spawnSync } from "node:child_process";
 import { dirname, resolve, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { CONSENT_ASSET_NAMES } from "../records/consent-layouts.mjs";
 export async function buildRecoveryAccess(builder, output, env = process.env) {
   const approved = "https://wtlwhokxgskktjcqqtzn.supabase.co";
   if (env.MLREHAB_SUPABASE_URL !== approved)
@@ -24,6 +25,7 @@ export async function buildRecoveryAccess(builder, output, env = process.env) {
       "backup-guide.txt",
       "storage-guide.txt",
       "privacy-kit.txt",
+      ...CONSENT_ASSET_NAMES,
     ],
     original = new Map();
   for (const name of files) {

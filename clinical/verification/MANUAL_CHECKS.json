@@ -117,5 +117,12 @@
     "own_templates": true,
     "upload_received": false,
     "in_app_signing_available": false
+  },
+  "consent_signing": {
+    "private_version": 26,
+    "models": "six original PDFs; pending clinical review at holder request",
+    "ipad_both_signatures_archive_reopen_download": "not_yet_reported_by_holder",
+    "local_automated_checks": "synthetic ink and records only; see CONSENT_STATUS.json",
+    "no_real_signatures_or_patient_files_collected": true
   }
 }

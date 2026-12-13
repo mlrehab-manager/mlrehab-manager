@@ -2,10 +2,12 @@
 import { PGlite } from "@electric-sql/pglite";
 import { decryptBackup } from "./crypto.mjs";
 import { validateSnapshot, snapshotDigest } from "./snapshot.mjs";
+import { MODEL_COLUMNS, CONSENT_COLUMNS } from "../records/consents.mjs";
 export async function restoreEncryptedToSandbox(encrypted, password) {
   const source = validateSnapshot(await decryptBackup(encrypted, password)),
     db = new PGlite();
   try {
+    await snapshotDigest(source);
     await db.exec(`begin;
       create table patients(id uuid primary key,clinician_id uuid not null,payload jsonb not null,revision integer not null check(revision>0),created_at timestamptz not null,updated_at timestamptz not null,archived_at timestamptz);
       create table patient_versions(patient_id uuid references patients(id),revision integer check(revision>0),payload jsonb not null,archived boolean not null,created_at timestamptz not null,primary key(patient_id,revision));
@@ -101,6 +103,19 @@ export async function restoreEncryptedToSandbox(encrypted, password) {
           [v.exercise_id, v.revision, v.payload_json, v.created_at],
         );
     }
+    if (source.version === 7) {
+      await db.exec(`create table consent_models(id text not null,clinician_id uuid not null,payload_json text not null,created_at timestamptz not null,primary key(clinician_id,id));
+      create table consents(id uuid primary key,clinician_id uuid not null,patient_id uuid references patients(id),model_id text not null,data_mode text not null,payload_json text not null,content_sha256 text not null,signed_at timestamptz not null,revision integer not null,revoked_at timestamptz,revocation_json text,revocation_sha256 text,foreign key(clinician_id,model_id) references consent_models(clinician_id,id));`);
+      for (const [name, columns] of [
+        ["consent_models", MODEL_COLUMNS],
+        ["consents", CONSENT_COLUMNS],
+      ])
+        for (const row of source[name])
+          await db.query(
+            `insert into ${name}(${columns.join(",")}) values(${columns.map((_, i) => "$" + (i + 1)).join(",")})`,
+            columns.map((k) => row[k]),
+          );
+    }
     for (const e of source.audit_events)
       await db.query(
         "insert into audit_events(id,actor_id,patient_id,action,revision,created_at,entity_type,entity_id) overriding system value values($1,$2,$3,$4,$5,$6,$7,$8)",
@@ -141,7 +156,7 @@ export async function restoreEncryptedToSandbox(encrypted, password) {
     const restored = {
       format: source.format,
       version: source.version,
-      ...(source.version === 6
+      ...(source.version >= 6
         ? { data_mode: source.data_mode }
         : { test_only: source.test_only }),
       clinician_id: source.clinician_id,
@@ -267,6 +282,20 @@ export async function restoreEncryptedToSandbox(encrypted, password) {
         "exercise_id,revision",
         { payload_json: "payload::text" },
       );
+    if (source.version === 7) {
+      restored.consent_models = await rows(
+        "consent_models",
+        MODEL_COLUMNS,
+        ["created_at"],
+        "id",
+      );
+      restored.consents = await rows(
+        "consents",
+        CONSENT_COLUMNS,
+        ["signed_at", "revoked_at"],
+        "id",
+      );
+    }
     const sourceHash = await snapshotDigest(source),
       restoredHash = await snapshotDigest(restored);
     if (sourceHash !== restoredHash) throw new Error();

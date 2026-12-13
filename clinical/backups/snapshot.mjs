@@ -1,6 +1,10 @@
 import { validateClinicalPatient } from "../records/identity.mjs";
 import { VISIT_TYPES } from "../records/visit-types.mjs";
 import { MAX_PLAINTEXT_BYTES } from "./crypto.mjs";
+import {
+  validateConsentSnapshot,
+  verifySnapshotConsents,
+} from "./consent-snapshot.mjs";
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const actions = new Set([
   "patient.list",
@@ -105,6 +109,12 @@ function payload(value, version) {
 }
 
 export function validateSnapshot(value) {
+  if (value?.version === 7) {
+    requireValue(
+      encoder.encode(JSON.stringify(value)).length <= MAX_PLAINTEXT_BYTES,
+    );
+    return validateConsentSnapshot(value, validateSnapshot);
+  }
   requireValue(
     keys(value, [
       "format",
@@ -148,9 +158,7 @@ export function validateSnapshot(value) {
       Array.isArray(value.audit_events) &&
       value.audit_events.length <= 10000,
   );
-  requireValue(
-    encoder.encode(JSON.stringify(value)).length <= MAX_PLAINTEXT_BYTES,
-  );
+  requireValue(encoder.encode(JSON.stringify(value)).length <= 4 * 1024 * 1024);
   const patients = new Map(),
     versions = new Map();
   for (const p of value.patients) {
@@ -323,6 +331,7 @@ function canonical(value) {
 }
 export async function snapshotDigest(value) {
   const s = validateSnapshot(value);
+  if (s.version === 7) await verifySnapshotConsents(s);
   const rows = {
     clinician_id: s.clinician_id,
     patients: s.patients.sort((a, b) => a.id.localeCompare(b.id)),
@@ -357,6 +366,13 @@ export async function snapshotDigest(value) {
       (a, b) =>
         a.exercise_id.localeCompare(b.exercise_id) || a.revision - b.revision,
     );
+  if (s.version === 7) {
+    rows.consent_models = [...s.consent_models].sort((a, b) =>
+      a.id.localeCompare(b.id),
+    );
+    rows.consents = [...s.consents].sort((a, b) => a.id.localeCompare(b.id));
+    rows.data_mode = s.data_mode;
+  }
   const bytes = await crypto.subtle.digest(
     "SHA-256",
     encoder.encode(JSON.stringify(canonical(rows))),

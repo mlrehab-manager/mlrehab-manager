@@ -46,17 +46,24 @@
     "public_definer_rpcs": 0
   },
   "project_issues": {
-    "checks_complete": ["security", "performance", "health"],
+    "checks_complete": [
+      "security",
+      "performance",
+      "health"
+    ],
     "critical_issues": 0,
     "known_warning": "auth_leaked_password_protection",
     "docs_url": "https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection"
   },
   "automated_apple_checks": {
     "runner": "Playwright WebKit",
-    "profiles": ["Safari-iPad", "Safari-Mac"],
-    "cases_selected": 30,
+    "profiles": [
+      "Safari-iPad",
+      "Safari-Mac"
+    ],
+    "cases_selected": 36,
     "executed_locally": false,
-    "github_ci": "28_of_30_passed_initially_two_observer_count_failures_corrected_unique_request_ids_pending_rerun",
+    "github_ci": "See PR 9 required checks for the exact consent source commit; WebKit is not installed locally.",
     "real_Apple_hardware_qa": false
   },
   "limits": [
@@ -81,8 +88,8 @@
   "holder_safari_treatment_save_and_reopen": "holder_confirmed_typing_and_save_2026-12-13",
   "holder_confirmed_current_records_fictional": true,
   "holder_confirmed_new_encrypted_file_saved_and_verified": true,
-  "signature_models": "own_blank_models_requested_upload_pending",
-  "signature_feature_available": false,
+  "signature_models": "six original PDFs received; all pending review at explicit holder request",
+  "signature_feature_available": true,
   "transition_preflight": {
     "observed_at": "2026-12-13T11:41:52.640886+00:00",
     "patients": 5,
@@ -101,5 +108,17 @@
     "cleanup_executed": false,
     "activation_executed": false
   },
-  "privacy_kit_available": true
+  "privacy_kit_available": true,
+  "signature_hardware_acceptance": "pending holder test after v26",
+  "consents_storage_verification": "CONSENT_STATUS.json",
+  "consents_private_publication": {
+    "version": 26,
+    "source_commit": "f9eecaf28d06a04c432322863f07273c7fe385b6",
+    "deployment_id": "appgdep_6b1e97a2c9348191bb6dd5886e2f74df",
+    "version_id": "appgprj_6af467bd2ea48191b8f375cccd1d7195~appgver_3f92638ebb5c8191a1909621257d4625",
+    "status": "succeeded",
+    "updated_at": "2026-12-13T13:03:44.276743+00:00",
+    "url": "https://mlrehab-acceso-pruebas.mauvegem514.chatgpt.site",
+    "audience": "owner only; unchanged"
+  }
 }

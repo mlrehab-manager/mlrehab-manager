@@ -1,7 +1,7 @@
 // Encryption primitive only. This is not a database exporter or clinical restore API.
 const FORMAT = "mlrehab-encrypted-backup";
 const ITERATIONS = 600000;
-export const MAX_PLAINTEXT_BYTES = 4 * 1024 * 1024;
+export const MAX_PLAINTEXT_BYTES = 32 * 1024 * 1024;
 const MAX_CIPHERTEXT_BYTES = MAX_PLAINTEXT_BYTES + 16;
 const MAX_FILE_CHARS = 4 * Math.ceil(MAX_CIPHERTEXT_BYTES / 3) + 1024;
 export const MAX_BACKUP_FILE_BYTES = MAX_FILE_CHARS;
