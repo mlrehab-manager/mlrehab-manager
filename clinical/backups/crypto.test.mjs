@@ -26,6 +26,23 @@ const fixture = {
   audit: [{ action: "patient.update", revision: 2 }],
 };
 
+test("large document backups decrypt without a regexp stack overflow and refuse invalid base64", async () => {
+  const large = { document: "x".repeat(7 * 1024 * 1024), version: 7 };
+  const encrypted = await encryptBackup(large, password);
+  assert.deepEqual(await decryptBackup(encrypted, password), large);
+  const file = JSON.parse(encrypted);
+  for (const data of [
+    file.data.slice(0, 1048576) + "=" + file.data.slice(1048577),
+    file.data.slice(0, -1),
+    file.data.slice(0, 1048576) + "\n" + file.data.slice(1048577),
+  ]) {
+    await assert.rejects(
+      decryptBackup(JSON.stringify({ ...file, data }), password),
+      /Formato de copia/,
+    );
+  }
+});
+
 test("encrypted synthetic snapshot round-trips without losing history, Unicode or revisions", async () => {
   const file = await encryptBackup(fixture, password);
   assert.ok(!file.includes("Paciente ficticio"));

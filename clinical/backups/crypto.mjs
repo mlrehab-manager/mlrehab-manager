@@ -1,4 +1,5 @@
 // Encryption primitive only. This is not a database exporter or clinical restore API.
+import { validBase64 } from "./base64.mjs";
 const FORMAT = "mlrehab-encrypted-backup";
 const ITERATIONS = 600000;
 export const MAX_PLAINTEXT_BYTES = 32 * 1024 * 1024;
@@ -17,15 +18,11 @@ function encode(bytes) {
   return btoa(binary);
 }
 function decode(value, max) {
-  if (
-    typeof value !== "string" ||
-    value.length > 4 * Math.ceil(max / 3) ||
-    !/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(
-      value,
-    )
-  )
+  if (!validBase64(value, max))
     throw new Error("Formato de copia no compatible");
-  const bytes = Uint8Array.from(atob(value), (c) => c.charCodeAt(0));
+  const binary = atob(value),
+    bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
   if (bytes.length > max || encode(bytes) !== value)
     throw new Error("Formato de copia no compatible");
   return bytes;

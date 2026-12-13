@@ -63,7 +63,7 @@
     ],
     "cases_selected": 36,
     "executed_locally": false,
-    "github_ci": "See PR 9 required checks for the exact consent source commit; WebKit is not installed locally.",
+    "github_ci": "36 WebKit cases passed in run 53 for the consent feature; consult PR 9 checks for the latest large-backup fix.",
     "real_Apple_hardware_qa": false
   },
   "limits": [
@@ -109,15 +109,15 @@
     "activation_executed": false
   },
   "privacy_kit_available": true,
-  "signature_hardware_acceptance": "pending holder test after v26",
+  "signature_hardware_acceptance": "pending holder test; available since v26, large-backup fix in v27",
   "consents_storage_verification": "CONSENT_STATUS.json",
   "consents_private_publication": {
-    "version": 26,
-    "source_commit": "f9eecaf28d06a04c432322863f07273c7fe385b6",
-    "deployment_id": "appgdep_6b1e97a2c9348191bb6dd5886e2f74df",
-    "version_id": "appgprj_6af467bd2ea48191b8f375cccd1d7195~appgver_3f92638ebb5c8191a1909621257d4625",
+    "version": 27,
+    "source_commit": "a856de552627536fb2d80731a45f70d35dde8c03",
+    "deployment_id": "appgdep_6b1ec40b6a0481918230a1ebecae6f0b",
+    "version_id": "appgprj_6af467bd2ea48191b8f375cccd1d7195~appgver_3d137c9cd58c81919673a802701296da",
     "status": "succeeded",
-    "updated_at": "2026-12-13T13:03:44.276743+00:00",
+    "updated_at": "2026-12-13T16:13:12.958931+00:00",
     "url": "https://mlrehab-acceso-pruebas.mauvegem514.chatgpt.site",
     "audience": "owner only; unchanged"
   }

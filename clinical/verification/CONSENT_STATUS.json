@@ -33,6 +33,18 @@
   "cleanup_executed": false,
   "clinical_activated": false,
   "private_publication": {
+    "version": 27,
+    "source_commit": "a856de552627536fb2d80731a45f70d35dde8c03",
+    "deployment_id": "appgdep_6b1ec40b6a0481918230a1ebecae6f0b",
+    "version_id": "appgprj_6af467bd2ea48191b8f375cccd1d7195~appgver_3d137c9cd58c81919673a802701296da",
+    "status": "succeeded",
+    "updated_at": "2026-12-13T16:13:12.958931+00:00",
+    "url": "https://mlrehab-acceso-pruebas.mauvegem514.chatgpt.site",
+    "audience": "owner only; unchanged"
+  },
+  "final_targeted_ui_cases_passed": 4,
+  "original_pdf_browser_flow": "one complete synthetic patient signing/download/revocation flow also passed using the actual owner master PDF",
+  "initial_feature_publication": {
     "version": 26,
     "source_commit": "f9eecaf28d06a04c432322863f07273c7fe385b6",
     "deployment_id": "appgdep_6b1e97a2c9348191bb6dd5886e2f74df",
@@ -42,6 +54,25 @@
     "url": "https://mlrehab-acceso-pruebas.mauvegem514.chatgpt.site",
     "audience": "owner only; unchanged"
   },
-  "final_targeted_ui_cases_passed": 4,
-  "original_pdf_browser_flow": "one complete synthetic patient signing/download/revocation flow also passed using the actual owner master PDF"
+  "local_crypto_cases_passed": 13,
+  "large_original_backup_verification": {
+    "master_pdfs": 6,
+    "consents": 6,
+    "snapshot_bytes": 6228091,
+    "restoration_sql_bytes": 12463099,
+    "encrypted_sandbox_restore_match": true,
+    "application_schema_restore_match": true,
+    "hosted_records_used": false,
+    "environment": "isolated local PostgreSQL only"
+  },
+  "large_backup_fix": "Linear bounded Base64 validation replaces a repeated-group regexp that overflowed on multi-MiB ciphertext; canonical round-trip validation remains.",
+  "feature_ci": {
+    "run": 53,
+    "id": 49113065632,
+    "commit": "aacca861420ecadc8779e668b82749489985f11d",
+    "conclusion": "success",
+    "apple_webkit_cases_passed": 36,
+    "total_cases_passed": 282
+  },
+  "latest_fix_ci": "Consult PR 9 required checks for its exact commit; includes the added 7 MiB regression case."
 }

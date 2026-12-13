@@ -1,4 +1,5 @@
 // Portable consent evidence. Images contain ink only, never pressure or biometric data.
+import { validBase64 } from "../backups/base64.mjs";
 export const CONSENT_LIMIT = 500;
 export const CONSENT_BYTES = 24 * 1024 * 1024;
 export const CONSENT_FIELDS = [
@@ -77,13 +78,7 @@ export function toBase64(bytes) {
   return btoa(text);
 }
 export function fromBase64(value, max) {
-  ensure(
-    typeof value === "string" &&
-      value.length <= 4 * Math.ceil(max / 3) &&
-      /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(
-        value,
-      ),
-  );
+  ensure(validBase64(value, max));
   const bytes = Uint8Array.from(atob(value), (c) => c.charCodeAt(0));
   ensure(bytes.length <= max && toBase64(bytes) === value);
   return bytes;
