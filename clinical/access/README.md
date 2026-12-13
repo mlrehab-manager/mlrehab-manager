@@ -1,6 +1,6 @@
 # Consulta privada · interfaz de aplicación
 
-Interfaz privada con autenticación, agenda semanal, fichas, sesiones, ejercicios y copias cifradas. Publicada para el propietario en https://mlrehab-acceso-pruebas.mauvegem514.chatgpt.site . La cuenta habitual pasó a modo clínico técnico el 13 de diciembre; recuperación continúa en pruebas. Consulta [la activación y sus límites](../CLINICAL_ACTIVATION.md) y el [estado verificado](../verification/PROJECT_STATUS.md). Los seis consentimientos conservan sus originales y siguen pendientes de revisión para firmar en modo clínico.
+Interfaz privada con autenticación, agenda semanal, fichas, sesiones, ejercicios y copias cifradas. El modo procede del servidor y no es una decisión del cliente. Consultar [el procedimiento técnico](../CLINICAL_ACTIVATION.md) y [las comprobaciones de código](../verification/PROJECT_STATUS.md). Los modelos pendientes de revisión están bloqueados para firma en modo clínico. Las direcciones y los estados de despliegues concretos se conservan en su configuración privada.
 
 ## Verificar localmente
 
