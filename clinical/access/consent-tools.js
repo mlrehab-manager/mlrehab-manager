@@ -428,7 +428,9 @@ export function installConsentTools({
         });
       readModel(model);
       feedback.textContent =
-        "Modelo original pendiente de revisión · Solo datos ficticios. Se conserva el texto que has proporcionado.";
+        entry.review_status === "reviewed"
+          ? "Modelo aprobado por el titular para uso clínico. Se conserva el PDF original."
+          : "Modelo original pendiente de aprobación para uso clínico · Solo datos ficticios.";
       const form = el("form");
       form.autocomplete = "off";
       const inputs = {};
@@ -679,10 +681,15 @@ export function installConsentTools({
       );
       feedback.textContent = patient.payload.name;
       dialog.append(el("h3", "Nuevo consentimiento"));
+      const pending = catalog.filter(
+        (entry) => entry.review_status !== "reviewed",
+      ).length;
       dialog.append(
         el(
           "p",
-          "Los seis modelos conservan el texto original y están pendientes de revisión para pacientes reales.",
+          pending
+            ? `${pending} modelos conservan el original y siguen pendientes de aprobación para uso clínico.`
+            : "Modelos aprobados por el titular. Explica la actuación y resuelve las dudas antes de recoger las firmas.",
         ),
       );
       const list = el("div", null, "consent-model-list");

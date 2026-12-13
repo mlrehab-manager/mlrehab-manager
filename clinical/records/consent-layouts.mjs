@@ -24,6 +24,7 @@ export const CONSENT_CATALOG = [
   },
 }));
 export const CONSENT_ASSET_NAMES = [
+  "provider-review.txt",
   "patient-information.pdf",
   "consent-models.json",
   ...CONSENT_CATALOG.map((m) => `consent-${m.key}.pdf`),

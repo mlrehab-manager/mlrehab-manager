@@ -64,4 +64,15 @@ export async function buildPatientInformation(out, { local = false } = {}) {
     y -= 10;
   }
   await writeFile(new URL("patient-information.pdf", out), await doc.save());
+  const providerGuide = await readFile(
+    new URL("./provider-review.txt", import.meta.url),
+    "utf8",
+  );
+  await writeFile(
+    new URL("provider-review.txt", out),
+    providerGuide.replace(
+      /\{\{(name|registration|address|email|date)\}\}/g,
+      (_, k) => (k === "date" ? new Date().toISOString().slice(0, 10) : p[k]),
+    ),
+  );
 }

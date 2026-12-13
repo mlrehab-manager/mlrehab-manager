@@ -1,6 +1,6 @@
 # Agenda semanal privada
 
-La agenda muestra lunes a viernes, de 08:00 a 20:00, con once filas ajustadas al alto útil del iPad y sin la fila de las 14:00. Usa el modelo que autorice el servidor: prueba o clínico. Las cuentas alojadas actuales siguen en prueba; el cambio de vista no activa pacientes reales.
+La agenda muestra lunes a viernes, de 08:00 a 20:00, con once filas ajustadas al alto útil del iPad y sin la fila de las 14:00. Usa el modelo que autorice el servidor: prueba o clínico. El cambio de vista no modifica por sí solo el modo autorizado por el servidor.
 
 ## Uso
 
@@ -37,3 +37,11 @@ Los ensayos v5/v6 con PostgreSQL, GoTrue y PostgREST reconstruyen el servicio y 
 En «Tipo de visita», Primera visita usa azul suave, Seguimiento verde salvia y Gimnasio malva. La leyenda y las etiquetas permiten distinguirlos sin depender del color. Las citas antiguas sin tipo permanecen grises, sin adivinar su clasificación. El tipo es parte de la revisión de la cita y de las copias v5/v6; las citas realizadas mantienen el bloqueo de agenda anterior.
 
 Los controles se compactan y las once filas ocupan el espacio de viewport disponible, con comprobaciones de última fila y ausencia de scroll interno en cuatro tamaños de iPad. El alta de citas nuevas conserva sus campos en la principal y permite cerrar la edición con confirmación de descarte. Las citas guardadas se abren en pestañas nuevas desde la cuadrícula, el listado y el selector de coincidencias; «Cerrar pestaña» pide confirmar si hay cambios. Cambiar la cita y su sesión a la vez mediante «Guardar y cerrar pestaña» guarda primero la cita y conserva el texto de tratamiento para el segundo guardado. Un fallo parcial conserva el borrador restante sin repetir el guardado confirmado. Varias citas en una misma hora se eligen mediante un diálogo accesible. En pantallas muy bajas o con texto ampliado se mantiene legibilidad.
+
+## Mover y cancelar desde la semana
+
+Pulsa **Organizar citas** y toca una cita programada. Puedes cambiar su fecha/hora en el cuadro o pulsar **Elegir hueco en la agenda**, tocar una casilla libre y confirmar **Guardar nueva hora**. Puedes navegar a otra semana antes de elegir el destino. Se conserva la misma cita, paciente, duración y tipo; el hueco anterior solo se libera después de confirmar el servidor.
+
+**Cancelar cita y liberar hora** exige una segunda confirmación y mantiene el registro cancelado en el listado e historial. No elimina pacientes ni sesiones. Las citas realizadas y las de fichas archivadas permiten consultar su tratamiento, pero no reorganizarlas. Desactiva Organizar citas para volver a abrir tratamientos con un toque en una pestaña nueva.
+
+Un solapamiento conserva el horario y el destino introducido para corregirlo. Un conflicto de revisión exige actualizar antes de reintentar; un fallo de confirmación no se presenta como un cambio guardado. Los borradores pendientes en otras pestañas impiden reorganizar. El cierre de sesión limpia también el cuadro y descarta respuestas tardías.

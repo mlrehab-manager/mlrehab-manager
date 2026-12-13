@@ -1,0 +1,52 @@
+MLREHAB · GESTIÓN DE LOS PROVEEDORES DE LA CONSULTA
+
+Responsable: {{name}} · Colegiado {{registration}}
+Dirección: {{address}}
+Contacto: {{email}}
+
+Puedes gestionar esta documentación directamente. La revisión consiste en conservar los contratos aplicables, comprobar cómo encajan con tu consulta y dejar escrita tu decisión. No exige comprar un servicio genérico de protección de datos. Este documento es una guía, no una aprobación automática.
+
+1. GUARDA LAS CONDICIONES APLICABLES
+En Archivos, crea una carpeta «Documentación de la consulta / Proveedores». Guarda los contratos o PDF con su fecha y el plan de tu cuenta. El acuerdo de encargo del tratamiento (DPA) identifica las obligaciones del proveedor al tratar datos por tu cuenta; puede estar incorporado a las condiciones del servicio.
+
+Supabase · base de datos y autenticación
+Condiciones: https://supabase.com/terms
+DPA: https://supabase.com/legal/customer-resources/data-processing-addendum
+Regiones y transferencias: https://supabase.com/legal/privacy-resources/data-residency-and-transfers-faq
+Subencargados: https://supabase.com/legal/subprocessor-list
+Copias: https://supabase.com/docs/guides/platform/backups
+
+ChatGPT Sites · alojamiento y acceso privado a la interfaz
+Condiciones: https://openai.com/policies/chatgpt-sites-terms/
+DPA de Sites: https://openai.com/policies/chatgpt-sites-data-processing-addendum/
+Subencargados: https://openai.com/policies/sub-processor-list/
+El contrato de alojamiento no cubre por sí solo el chat de desarrollo. No adjuntes historias o copias clínicas al chat. La aplicación llama a la base desde tu navegador; el alojamiento sirve la interfaz y puede tratar metadatos de acceso.
+
+iCloud · si lo eliges para guardar el archivo ya cifrado
+Condiciones: https://www.apple.com/legal/internet-services/icloud/es/terms.html
+Seguridad: https://support.apple.com/es-es/102651
+Identifica qué condiciones de almacenamiento y transferencias se aplican a tu cuenta y al uso profesional previsto. La sincronización de una cuenta entre dispositivos no equivale a una segunda copia independiente.
+
+2. COMPRUEBA ESTOS PUNTOS
+Para cada servicio: quién contrata, plan, función, categorías de datos, contrato de encargo, ubicaciones/accesos, subencargados, garantías de transferencias y cómo exportar o recuperar los datos. Una base configurada en la UE no demuestra que todos los accesos o metadatos permanezcan allí. No registres que está aceptado un punto que no hayas podido comprobar.
+
+En Supabase, relaciona la cláusula de datos sensibles con la asistencia sanitaria y el secreto profesional. El consentimiento sanitario para una técnica es distinto de la base jurídica de la historia clínica. Una casilla genérica no resuelve una duda contractual. Si el encaje de una condición material no está claro, pide aclaración al proveedor, sin enviar datos de pacientes. Esta guía no envía mensajes ni acepta condiciones en tu nombre.
+
+3. DEFINE DÓNDE QUEDAN LAS COPIAS
+Anota el destino habitual, la segunda copia fuera de esa sincronización, quién puede acceder, dónde recuperas la frase si pierdes el iPad y cuándo comprobarás una restauración. MLREHAB cifra antes de descargar. Haz y verifica una copia tras cada jornada con cambios; conserva la frase separada. El plan gratuito y las copias manuales no garantizan continuidad ni recuperación automática.
+
+4. DEJA UNA DECISIÓN ESCRITA
+Fecha: __________________
+Servicio y plan: __________________
+Condiciones/DPA conservados y fecha: __________________
+Función y datos tratados: __________________
+Ubicaciones, accesos y garantías comprobados: __________________
+Copias, exportación y contingencia: __________________
+Decisión del responsable y motivo: __________________
+Puntos pendientes y cómo se resolverán: __________________
+Próxima revisión: __________________
+
+Guarda una ficha por servicio. Una decisión escrita documenta tu revisión; no sustituye las garantías que correspondan ni autoriza a aplazarlas hasta después de introducir historias reales. No necesitas contratar una asesoría para seguir desarrollando la app.
+
+Referencias sanitarias: https://www.aepd.es/guias/guia-profesionales-sector-sanitario.pdf
+Plantilla preparada: {{date}}. Consulta la versión vigente de los contratos al revisarlos.

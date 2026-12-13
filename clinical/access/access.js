@@ -232,6 +232,7 @@ if (location.origin !== ACCESS_ORIGIN || window.self !== window.top) {
     isAuthorized: () => active && !$("complete").hidden,
     message,
     openAppointmentInTab: (row) => patientTabs.openAppointment(row),
+    hasOtherChanges: () => patientTabs.hasPendingChanges(),
   });
 
   async function showMfa(isCurrent) {

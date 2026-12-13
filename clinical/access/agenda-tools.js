@@ -1,5 +1,6 @@
 import { installCalendarLayout, fitCalendar } from "./calendar-layout.js";
 import { visitType } from "../records/visit-types.mjs";
+import { installAgendaActions } from "./agenda-actions.js";
 import {
   HOURS,
   dayShift,
@@ -31,6 +32,7 @@ let appointment = null,
   displayedDay = null,
   newMode = false;
 let repaintCalendar = () => {};
+let agendaActions;
 const appointmentValues = () => ({
   patient_id: $("appointment-patient").value,
   start: $("appointment-start").value,
@@ -54,6 +56,7 @@ const confirmDiscard = () =>
     "Hay cambios sin guardar en la cita o sesión ficticia. ¿Quieres descartarlos?",
   );
 export function clearAgendaData() {
+  agendaActions?.clear();
   appointment = session = appointmentBaseline = sessionBaseline = null;
   patients = [];
   appointments = [];
@@ -97,6 +100,7 @@ export function installAgendaTools({
   isAuthorized,
   message,
   openAppointmentInTab,
+  hasOtherChanges = () => false,
   onFinish,
 }) {
   installCalendarLayout();
@@ -154,12 +158,17 @@ export function installAgendaTools({
       anchor: day,
       appointments,
       loaded: loadedWeek === mondayOf(day),
-      onSlot: (date, hour) => prepareNew(date, hour),
+      onSlot: (date, hour) => {
+        if (!agendaActions?.slot(date, hour)) prepareNew(date, hour);
+      },
       onAppointment: selectAppointment,
     });
+    agendaActions?.paint();
   }
   function selectAppointment(id) {
     if (!isAuthorized()) return;
+    const selected = appointments.find((row) => row.id === id);
+    if (selected && agendaActions?.select(selected)) return;
     if (openAppointmentInTab) {
       const row = appointments.find((entry) => entry.id === id);
       if (row) {
@@ -194,6 +203,31 @@ export function installAgendaTools({
     if (options.some((p) => p.id === previous))
       $("appointment-patient").value = previous;
   }
+  function renderStoredWeek(day) {
+    renderWeek(day);
+    renderPatients();
+    const fragment = document.createDocumentFragment();
+    for (const row of appointments) {
+      const item = document.createElement("li"),
+        button = document.createElement("button");
+      button.type = "button";
+      button.textContent = appointmentLabel(row, true);
+      button.addEventListener("click", () => selectAppointment(row.id));
+      item.append(button);
+      fragment.append(item);
+    }
+    const monday = mondayOf(day);
+    $("agenda-list").dataset.weekdayCount = String(
+      appointments.filter((row) => intersectsWeekdays(row, monday)).length,
+    );
+    $("agenda-list").replaceChildren(fragment);
+    const outside = appointments.filter(
+      (row) => !hasVisibleSlot(row, monday),
+    ).length;
+    $("agenda-outside-note").textContent =
+      `${outside} citas guardadas fuera de la cuadrícula. Puedes abrirlas en «Listado de citas guardadas».`;
+    $("agenda-outside-note").hidden = outside === 0;
+  }
   async function loadWeek(day, isCurrent) {
     let committed = false;
     $("agenda-week").setAttribute("aria-busy", "true");
@@ -222,28 +256,7 @@ export function installAgendaTools({
       $("agenda-date").value = day;
       $("agenda-loaded-day").textContent =
         `${shortDate(monday)} al ${shortDate(dayShift(monday, 4))} · Madrid`;
-      renderWeek(day);
-      renderPatients();
-      const fragment = document.createDocumentFragment();
-      for (const row of appointments) {
-        const item = document.createElement("li"),
-          button = document.createElement("button");
-        button.type = "button";
-        button.textContent = appointmentLabel(row, true);
-        button.addEventListener("click", () => selectAppointment(row.id));
-        item.append(button);
-        fragment.append(item);
-      }
-      $("agenda-list").dataset.weekdayCount = String(
-        appointments.filter((row) => intersectsWeekdays(row, monday)).length,
-      );
-      $("agenda-list").replaceChildren(fragment);
-      const outside = appointments.filter(
-        (row) => !hasVisibleSlot(row, monday),
-      ).length;
-      $("agenda-outside-note").textContent =
-        `${outside} citas guardadas fuera de la cuadrícula. Puedes abrirlas en «Listado de citas guardadas».`;
-      $("agenda-outside-note").hidden = outside === 0;
+      renderStoredWeek(day);
       committed = true;
       return true;
     } finally {
@@ -363,6 +376,67 @@ export function installAgendaTools({
       if (isCurrent()) restoreLocks();
     }
   }
+  agendaActions = installAgendaActions({
+    run,
+    isAuthorized,
+    message,
+    hasChanges: () => hasAgendaChanges() || hasOtherChanges(),
+    open: (row) => {
+      if (openAppointmentInTab) openAppointmentInTab(row);
+      else run((current) => open(row.id, current));
+    },
+    save: async (row, start, status, current) => {
+      const { data, error } = await client.rpc(
+        "clinical_appointment_save_typed",
+        {
+          p_id: row.id,
+          p_expected_revision: row.revision,
+          p_patient_id: row.patient_id,
+          p_start_local: start,
+          p_minutes: Math.round(
+            (Date.parse(row.ends_at) - Date.parse(row.starts_at)) / 60000,
+          ),
+          p_status: status,
+          p_visit_type: visitType(row.visit_type),
+        },
+      );
+      if (!current()) return { ok: false };
+      if (
+        error ||
+        data?.id !== row.id ||
+        data.patient_id !== row.patient_id ||
+        data.revision !== row.revision + 1 ||
+        data.status !== status
+      ) {
+        if (["42501", "PGRST301", "PGRST303"].includes(error?.code))
+          fail(error, true);
+        return {
+          ok: false,
+          reload: error?.code !== "23P01" && error?.code !== "22023",
+          message:
+            error?.code === "23P01"
+              ? "Ese horario se solapa con otra cita. Elige otra hora; la cita conserva su horario anterior."
+              : error?.code === "40001"
+                ? "La cita ha cambiado. Cierra este cuadro, actualiza la semana y vuelve a elegirla."
+                : error?.code === "22023"
+                  ? "Revisa la fecha y la hora. Las citas realizadas no se pueden mover ni cancelar."
+                  : "No se ha podido confirmar el cambio. Cierra este cuadro y actualiza la semana antes de reintentar.",
+        };
+      }
+      const updated = { ...row, ...data };
+      const day =
+        loadedAnchor || displayedDay || localInput(data.starts_at).slice(0, 10);
+      const monday = mondayOf(day);
+      appointments = appointments.filter((item) => item.id !== row.id);
+      if (
+        localInput(updated.starts_at) < dayShift(monday, 7) + "T00:00" &&
+        localInput(updated.ends_at) > monday + "T00:00"
+      )
+        appointments.push(updated);
+      renderStoredWeek(day);
+      return { ok: true, refreshed: await loadWeek(day, current) };
+    },
+  });
   $("agenda-load").addEventListener("click", () =>
     requestWeek($("agenda-date").value),
   );

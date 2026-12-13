@@ -1290,6 +1290,48 @@ body.is-authorized[data-view="agenda"] #agenda-panel > p:not([id]) {
   background: var(--sidebar);
   color: var(--surface);
 }
+#agenda-organize {
+  width: auto;
+  min-height: 44px;
+  padding: 6px 10px;
+  margin: 0;
+  font-size: 0.875rem;
+}
+#agenda-organize[aria-pressed="true"] {
+  background: var(--sidebar);
+  color: var(--surface);
+}
+#agenda-action-dialog {
+  width: min(94vw, 520px);
+  max-height: 90dvh;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 24px;
+  color: var(--ink);
+  background: var(--surface);
+}
+#agenda-action-dialog::backdrop {
+  background: rgb(0 0 0 / 35%);
+}
+#agenda-action-dialog button {
+  min-height: 44px;
+  margin: 6px 0;
+}
+#agenda-action-dialog input {
+  width: 100%;
+  font-size: 1rem;
+}
+#agenda-action-error {
+  color: #87392f;
+}
+#agenda-action-cancel,
+#agenda-cancel-save {
+  color: #87392f;
+}
+body.is-appointment-tab #agenda-organize {
+  display: none;
+}
 .agenda-meta {
   display: flex;
   align-items: center;

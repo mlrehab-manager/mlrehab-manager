@@ -4036,3 +4036,203 @@ test("consent uncertain save retries the same immutable request without changing
     calls.find((c) => c.path.endsWith("/clinical_consent_sign")).postBody,
   ).toBe(firstRequest);
 });
+
+async function organizeSavedAppointment(page) {
+  const calls = await authorizeAgenda(page);
+  await bookAppointment(page);
+  await page.locator("#agenda-close").click();
+  await page.locator("#agenda-organize").click();
+  await page.locator("#agenda-calendar .agenda-event").first().click();
+  await expect(page.locator("#agenda-action-dialog")).toBeVisible();
+  return calls;
+}
+test("organize moves the same appointment by tapping a destination and preserves patient, duration and type", async ({
+  page,
+}) => {
+  const calls = await organizeSavedAppointment(page);
+  await page.locator("#agenda-move-pick").click();
+  await page
+    .locator('[data-slot-date="2026-11-20"][data-slot-hour="11"]')
+    .click();
+  await expect(page.locator("#agenda-move-start")).toHaveValue(
+    "2026-11-20T11:00",
+  );
+  await page.locator("#agenda-move-save").click();
+  await expect(page.locator("#status")).toContainText(
+    "Cambio de hora guardado",
+  );
+  await expect(
+    page.locator('td[data-date="2026-11-20"][data-hour="9"] .agenda-slot-add'),
+  ).toBeVisible();
+  await expect(
+    page.locator('td[data-date="2026-11-20"][data-hour="11"] .agenda-event'),
+  ).toContainText("11:00–11:45");
+  const writes = calls
+    .filter((c) => c.path.endsWith("clinical_appointment_save_typed"))
+    .map((c) => JSON.parse(c.postBody));
+  expect(writes).toHaveLength(2);
+  expect(writes[1]).toMatchObject({
+    p_id: expect.any(String),
+    p_patient_id: writes[0].p_patient_id,
+    p_expected_revision: 1,
+    p_minutes: 45,
+    p_visit_type: writes[0].p_visit_type,
+    p_status: "scheduled",
+  });
+  expect(page.context().pages()).toHaveLength(1);
+});
+test("organize cancellation asks for confirmation, frees the hour and retains the cancelled appointment", async ({
+  page,
+}) => {
+  const calls = await organizeSavedAppointment(page);
+  await page.locator("#agenda-action-cancel").click();
+  expect(
+    calls.filter((c) => c.path.endsWith("clinical_appointment_save_typed")),
+  ).toHaveLength(1);
+  await page.locator("#agenda-cancel-back").click();
+  await expect(page.locator("#agenda-move-form")).toBeVisible();
+  await page.locator("#agenda-action-cancel").click();
+  await page.locator("#agenda-cancel-save").click();
+  await expect(page.locator("#status")).toContainText("hora queda libre");
+  await expect(
+    page.locator('td[data-date="2026-11-20"][data-hour="9"] .agenda-slot-add'),
+  ).toBeVisible();
+  await expect(page.locator("#agenda-list")).toContainText("Cancelada");
+  expect(calls.some((c) => /delete|archive/.test(c.path))).toBe(false);
+});
+test("organize can move a scheduled appointment into another week", async ({
+  page,
+}) => {
+  await organizeSavedAppointment(page);
+  await page.locator("#agenda-move-pick").click();
+  await page.locator("#agenda-next").click();
+  await page
+    .locator('[data-slot-date="2026-11-24"][data-slot-hour="10"]')
+    .click();
+  await page.locator("#agenda-move-save").click();
+  await expect(page.locator("#status")).toContainText(
+    "Cambio de hora guardado",
+  );
+  await expect(
+    page.locator('td[data-date="2026-11-24"][data-hour="10"] .agenda-event'),
+  ).toBeVisible();
+  await page.locator("#agenda-prev").click();
+  await expect(
+    page.locator('td[data-date="2026-11-20"][data-hour="9"] .agenda-slot-add'),
+  ).toBeVisible();
+});
+test("organize overlap retains the original slot and entered time for correction", async ({
+  page,
+}) => {
+  await organizeSavedAppointment(page);
+  await page.route("**/rpc/clinical_appointment_save_typed", (route) =>
+    route.fulfill({
+      status: 409,
+      contentType: "application/json",
+      body: JSON.stringify({ code: "23P01" }),
+    }),
+  );
+  await page.locator("#agenda-move-start").fill("2026-11-20T11:30");
+  await page.locator("#agenda-move-save").click();
+  await expect(page.locator("#agenda-action-error")).toContainText("solapa");
+  await expect(page.locator("#agenda-move-start")).toHaveValue(
+    "2026-11-20T11:30",
+  );
+  await expect(page.locator("#agenda-move-save")).toBeEnabled();
+  await page.locator("#agenda-action-close").click();
+  await expect(
+    page.locator('td[data-date="2026-11-20"][data-hour="9"] .agenda-event'),
+  ).toBeVisible();
+});
+test("organize revision conflict requires reloading instead of overwriting newer appointment data", async ({
+  page,
+}) => {
+  await organizeSavedAppointment(page);
+  await page.route("**/rpc/clinical_appointment_save_typed", (route) =>
+    route.fulfill({
+      status: 409,
+      contentType: "application/json",
+      body: JSON.stringify({ code: "40001" }),
+    }),
+  );
+  await page.locator("#agenda-move-start").fill("2026-11-20T11:30");
+  await page.locator("#agenda-move-save").click();
+  await expect(page.locator("#agenda-action-error")).toContainText(
+    "ha cambiado",
+  );
+  await expect(page.locator("#agenda-move-save")).toBeDisabled();
+  await expect(page.locator("#agenda-action-cancel")).toBeDisabled();
+});
+test("organize is blocked by a treatment draft in another browser tab", async ({
+  page,
+}) => {
+  const calls = await authorizeAgenda(page);
+  await bookAppointment(page);
+  await page.locator("#agenda-close").click();
+  const child = await openAgendaTab(page);
+  await child
+    .locator("#session-evolution")
+    .fill("Borrador sintético que se conserva");
+  await page.bringToFront();
+  await page.locator("#agenda-organize").click();
+  await expect(page.locator("#status")).toContainText("Guarda o descarta");
+  await expect(page.locator("#agenda-organize")).toHaveAttribute(
+    "aria-pressed",
+    "false",
+  );
+  expect(
+    calls.filter((c) => c.path.endsWith("clinical_appointment_save_typed")),
+  ).toHaveLength(1);
+  await expect(child.locator("#session-evolution")).toHaveValue(
+    "Borrador sintético que se conserva",
+  );
+});
+test("organize clears patient details and a late move response cannot reopen them after logout", async ({
+  page,
+}) => {
+  await organizeSavedAppointment(page);
+  let release;
+  const held = new Promise((resolve) => {
+    release = resolve;
+  });
+  await page.route("**/rpc/clinical_appointment_save_typed", async (route) => {
+    await held;
+    await route.fulfill({ status: 503, body: "{}" });
+  });
+  await page.locator("#agenda-move-start").fill("2026-11-20T11:30");
+  await page.locator("#agenda-move-save").click();
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Salir", exact: true }).click();
+  release();
+  await expect(page.locator("#login")).toBeVisible();
+  await expect(page.locator("#agenda-action-dialog")).not.toBeVisible();
+  await expect(page.locator("#agenda-action-summary")).toHaveText("");
+  await expect(page.locator("#agenda-move-start")).toHaveValue("");
+  await expect(page.locator("#agenda-list")).toBeEmpty();
+});
+
+test("organize keeps completed treatment appointments read-only", async ({
+  page,
+}) => {
+  await authorizeAgenda(page);
+  await bookAppointment(page);
+  await page.locator("#agenda-close").click();
+  const child = await openAgendaTab(page);
+  await child
+    .locator("#session-evolution")
+    .fill("Evolución sintética de una sesión realizada");
+  await child.locator("#session-form button[type=submit]").click();
+  await expect(child.locator("#status")).toContainText(
+    "Sesión ficticia guardada",
+  );
+  await page.bringToFront();
+  await page.locator("#agenda-load").click();
+  await page.locator("#agenda-organize").click();
+  await page.locator("#agenda-calendar .agenda-event").first().click();
+  await expect(page.locator("#agenda-action-error")).toContainText(
+    "ya está realizada",
+  );
+  await expect(page.locator("#agenda-move-save")).toBeDisabled();
+  await expect(page.locator("#agenda-action-cancel")).toBeDisabled();
+  await expect(page.locator("#agenda-action-open")).toBeEnabled();
+});

@@ -2,6 +2,10 @@ import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { PDFDocument, StandardFonts } from "pdf-lib";
 import { createHash } from "node:crypto";
 import { CONSENT_CATALOG } from "../records/consent-layouts.mjs";
+import {
+  readConsentReviews,
+  applyConsentReview,
+} from "../records/consent-review.mjs";
 // Test builds use conspicuously synthetic documents. They never substitute for the owner's models.
 export async function buildConsents(
   output,
@@ -10,6 +14,7 @@ export async function buildConsents(
   if (!models && !local)
     throw new Error("Faltan los seis modelos privados de consentimiento");
   const catalog = [];
+  const reviews = readConsentReviews(process.env.MLREHAB_CONSENT_REVIEWS);
   for (const entry of CONSENT_CATALOG) {
     let bytes;
     if (models)
@@ -48,7 +53,7 @@ export async function buildConsents(
     }
     const pdf_sha256 = createHash("sha256").update(bytes).digest("hex");
     catalog.push({
-      ...entry,
+      ...applyConsentReview(entry, pdf_sha256, reviews[entry.key], !!models),
       source: models ? "owner-pdf" : "synthetic",
       pdf_sha256,
       url: `consent-${entry.key}.pdf`,
