@@ -1,0 +1,125 @@
+{
+  "recorded_on": "2026-12-13",
+  "timezone": "Europe/Madrid",
+  "scope": "single_practitioner_Spain",
+  "primary_device": "iPad",
+  "planned_device": "Mac expected around Christmas; not yet available",
+  "priority_browser": "Safari",
+  "prior_windows_backup_evidence_preserved": true,
+  "mac_independent_copy_verified": false,
+  "holder_safari_calendar_tab_acceptance": "opening_confirmed_by_holder_2026-12-13",
+  "provider_review": "responsible_self_management_requested_2026-12-13",
+  "clinical_activated": false,
+  "paused_projects_resumed_in_place": true,
+  "billing_or_plan_changed": false,
+  "credentials_or_patient_contents_collected": false,
+  "working": {
+    "project_ref": "jrrnvjrwrphmconrkayc",
+    "status": "ACTIVE_HEALTHY",
+    "observed_at": "2026-12-13T11:20:05.786801+00:00",
+    "data_mode": "test",
+    "patients": 5,
+    "appointments": 7,
+    "sessions": 2,
+    "backup_checks": 2,
+    "mode_events": 0,
+    "tables": 12,
+    "rls_tables": 12,
+    "client_table_grants": 0,
+    "public_invoker_rpcs": 24,
+    "public_definer_rpcs": 0
+  },
+  "recovery": {
+    "project_ref": "wtlwhokxgskktjcqqtzn",
+    "status": "ACTIVE_HEALTHY",
+    "observed_at": "2026-12-13T11:21:08.32046+00:00",
+    "data_mode": "test",
+    "patients": 2,
+    "appointments": 1,
+    "sessions": 1,
+    "backup_checks": 0,
+    "mode_events": 0,
+    "tables": 12,
+    "rls_tables": 12,
+    "client_table_grants": 0,
+    "public_invoker_rpcs": 24,
+    "public_definer_rpcs": 0
+  },
+  "project_issues": {
+    "checks_complete": [
+      "security",
+      "performance",
+      "health"
+    ],
+    "critical_issues": 0,
+    "known_warning": "auth_leaked_password_protection",
+    "docs_url": "https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection"
+  },
+  "automated_apple_checks": {
+    "runner": "Playwright WebKit",
+    "profiles": [
+      "Safari-iPad",
+      "Safari-Mac"
+    ],
+    "cases_selected": 36,
+    "executed_locally": false,
+    "github_ci": "36 WebKit cases passed again in CI 54 for the large-backup fix; consult PR 9 for the latest fixed-profile commit.",
+    "real_Apple_hardware_qa": false
+  },
+  "limits": [
+    "Project resumption is not a restore drill or clinical activation",
+    "The current test-mode marker does not establish that all typed content is fictional",
+    "November backup receipts do not establish coverage of subsequent changes",
+    "Mac purchase and physical custody remain holder actions"
+  ],
+  "site": {
+    "version": 25,
+    "url": "https://mlrehab-acceso-pruebas.mauvegem514.chatgpt.site",
+    "private_source_commit": "41c6e776953b4fa9099c5ac95e2a25ac6ad73288",
+    "deployment_id": "appgdep_6b1e853d6e488191b8a7f3e0f910b799",
+    "status": "succeeded",
+    "audience": "owner_only"
+  },
+  "local_checks": {
+    "recovery_cases_passed": 6,
+    "format_passed": true,
+    "compiled_worker_and_both_routes_passed": true
+  },
+  "holder_safari_treatment_save_and_reopen": "holder_confirmed_typing_and_save_2026-12-13",
+  "holder_confirmed_current_records_fictional": true,
+  "holder_confirmed_new_encrypted_file_saved_and_verified": true,
+  "signature_models": "six original PDFs received; all pending review at explicit holder request",
+  "signature_feature_available": true,
+  "transition_preflight": {
+    "observed_at": "2026-12-13T11:41:52.640886+00:00",
+    "patients": 5,
+    "patient_versions": 11,
+    "appointments": 8,
+    "appointment_versions": 15,
+    "sessions": 3,
+    "session_versions": 3,
+    "custom_exercises": 1,
+    "exercise_versions": 1,
+    "audit_events": 132,
+    "latest_export_at": "2026-12-13T11:37:29.468314+00:00",
+    "latest_resource_update_at": "2026-12-13T11:27:23.771345+00:00",
+    "export_after_latest_resource_update": true,
+    "patient_contents_or_ciphertext_collected": false,
+    "cleanup_executed": false,
+    "activation_executed": false
+  },
+  "privacy_kit_available": true,
+  "signature_hardware_acceptance": "holder reports signing works and remains saved, 2026-12-13; reopening and download not explicitly confirmed",
+  "consents_storage_verification": "CONSENT_STATUS.json",
+  "consents_private_publication": {
+    "version": 29,
+    "source_commit": "6b82aae62ae57a1cbe2a69781eab2e9612a3910e",
+    "deployment_id": "appgdep_6b1ecd0ac588819192d85c6d5da55835",
+    "version_id": "appgprj_6af467bd2ea48191b8f375cccd1d7195~appgver_f1e67465fb1081918eb776604522c737",
+    "status": "succeeded",
+    "updated_at": "2026-12-13T16:51:35.773778+00:00",
+    "url": "https://mlrehab-acceso-pruebas.mauvegem514.chatgpt.site",
+    "audience": "owner only; unchanged"
+  },
+  "integrated_identity_pdf": "v29 available; automated PDF/database/UI checks passed; new DNI flow pending holder check"
+}
