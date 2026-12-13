@@ -3,8 +3,10 @@ import { readFile } from "node:fs/promises";
 import { PDFDocument } from "pdf-lib";
 import { CONSENT_CATALOG } from "../records/consent-layouts.mjs";
 import { hash, toBase64 } from "../records/consents.mjs";
+import { syntheticConsentDocument } from "../records/consent-document.mjs";
 export async function consentFixture(
   patientName = "FICTICIO · Consentimiento",
+  { inline = false } = {},
 ) {
   const doc = await PDFDocument.create();
   doc.addPage([595.28, 841.89]);
@@ -19,6 +21,12 @@ export async function consentFixture(
   const model = JSON.stringify({
     format: "mlrehab-consent-model",
     ...entry,
+    ...(inline
+      ? {
+          version: "integrado-2026-12-13",
+          document_text: syntheticConsentDocument(entry.label),
+        }
+      : {}),
     source: "synthetic",
     pdf_sha256: await hash(bytes),
     pdf_base64: toBase64(bytes),
@@ -34,7 +42,8 @@ export async function consentFixture(
       .map((p) => [p.type, p.value]),
   );
   const fields = {
-    render_version: 1,
+    render_version: inline ? 2 : 1,
+    ...(inline ? { patient_document: "FICT-0001" } : {}),
     patient_name: patientName,
     representative_name: "",
     representative_id: "",

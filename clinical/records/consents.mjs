@@ -1,5 +1,6 @@
 // Portable consent evidence. Images contain ink only, never pressure or biometric data.
 import { validBase64 } from "../backups/base64.mjs";
+import { readConsentDocument } from "./consent-document.mjs";
 export const CONSENT_LIMIT = 500;
 export const CONSENT_BYTES = 24 * 1024 * 1024;
 export const CONSENT_FIELDS = [
@@ -118,7 +119,10 @@ export function validateSignature(value) {
 export function readModel(text) {
   const m = parse(text, 1500000);
   ensure(
-    exact(m, MODEL_FIELDS) &&
+    exact(m, [
+      ...MODEL_FIELDS,
+      ...(Object.hasOwn(m, "document_text") ? ["document_text"] : []),
+    ]) &&
       m.format === "mlrehab-consent-model" &&
       MODEL_KEYS.includes(m.key) &&
       typeof m.label === "string" &&
@@ -130,6 +134,7 @@ export function readModel(text) {
       ["owner-pdf", "synthetic"].includes(m.source) &&
       ["pending", "reviewed"].includes(m.review_status),
   );
+  if (Object.hasOwn(m, "document_text")) readConsentDocument(m.document_text);
   const pdf = fromBase64(m.pdf_base64, 1048576);
   ensure(new TextDecoder().decode(pdf.slice(0, 5)) === "%PDF-");
   ensure(
@@ -164,10 +169,21 @@ export function readModel(text) {
 export function readConsent(text) {
   const c = parse(text, 65536);
   ensure(
-    exact(c, CONSENT_FIELDS) &&
-      c.render_version === 1 &&
+    exact(c, [
+      ...CONSENT_FIELDS,
+      ...(c.render_version === 2 ? ["patient_document"] : []),
+    ]) &&
+      [1, 2].includes(c.render_version) &&
       c.acknowledged === true,
   );
+  if (c.render_version === 2)
+    ensure(
+      typeof c.patient_document === "string" &&
+        c.patient_document === c.patient_document.trim() &&
+        [...c.patient_document].length >= 1 &&
+        [...c.patient_document].length <= 40 &&
+        !/[\u0000-\u001f\u007f]/.test(c.patient_document),
+    );
   for (const [k, min, max] of [
     ["patient_name", 1, 180],
     ["representative_name", 0, 180],
@@ -230,8 +246,9 @@ export const revocationHash = (row) =>
     row.revocation_json,
   ]);
 export async function verifyConsent(row, model) {
-  readConsent(row.payload_json);
+  const fields = readConsent(row.payload_json);
   const m = readModel(model.payload_json);
+  ensure((fields.render_version === 2) === Object.hasOwn(m, "document_text"));
   ensure(
     (await hash(model.payload_json)) === row.model_id &&
       model.id === row.model_id &&

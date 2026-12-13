@@ -1,12 +1,20 @@
 import { PDFDocument, rgb } from "pdf-lib";
 import fontkit from "@pdf-lib/fontkit";
 import { fromBase64, readModel, readRevocation } from "./consents.mjs";
+import { inlineConsentPdf } from "./consent-pdf-inline.mjs";
 
 export async function consentPdf(
   modelText,
   fields,
   { row = null, fontBytes, includeRevocation = true, test = false } = {},
 ) {
+  if (fields.render_version === 2)
+    return inlineConsentPdf(modelText, fields, {
+      row,
+      fontBytes,
+      includeRevocation,
+      test,
+    });
   const model = readModel(modelText),
     doc = await PDFDocument.load(fromBase64(model.pdf_base64, 1048576), {
       updateMetadata: false,

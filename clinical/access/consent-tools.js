@@ -434,6 +434,7 @@ export function installConsentTools({
       const inputs = {};
       for (const [key, label, max, required] of [
         ["patient_name", "Paciente", 180, true],
+        ["patient_document", "DNI/NIE del paciente", 40, true],
         [
           "representative_name",
           "Representante o tutor (si corresponde)",
@@ -508,7 +509,7 @@ export function installConsentTools({
           }).formatToParts(new Date());
           const part = (k) => day.find((x) => x.type === k).value;
           Object.assign(fields, {
-            render_version: 1,
+            render_version: 2,
             document_date: `${part("year")}-${part("month")}-${part("day")}`,
             acknowledged: true,
           });

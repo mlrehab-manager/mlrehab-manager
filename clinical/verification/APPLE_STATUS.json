@@ -112,13 +112,14 @@
   "signature_hardware_acceptance": "holder reports signing works and remains saved, 2026-12-13; reopening and download not explicitly confirmed",
   "consents_storage_verification": "CONSENT_STATUS.json",
   "consents_private_publication": {
-    "version": 28,
-    "source_commit": "0dab6f32d8c6ac9575eb2cacb8bb8a1d09dcfc85",
-    "deployment_id": "appgdep_6b1ec6d39dec8191a18c514b0a84c009",
-    "version_id": "appgprj_6af467bd2ea48191b8f375cccd1d7195~appgver_990d910614f48191a9843904274a7c25",
+    "version": 29,
+    "source_commit": "6b82aae62ae57a1cbe2a69781eab2e9612a3910e",
+    "deployment_id": "appgdep_6b1ecd0ac588819192d85c6d5da55835",
+    "version_id": "appgprj_6af467bd2ea48191b8f375cccd1d7195~appgver_f1e67465fb1081918eb776604522c737",
     "status": "succeeded",
-    "updated_at": "2026-12-13T16:25:05.650024+00:00",
+    "updated_at": "2026-12-13T16:51:35.773778+00:00",
     "url": "https://mlrehab-acceso-pruebas.mauvegem514.chatgpt.site",
     "audience": "owner only; unchanged"
-  }
+  },
+  "integrated_identity_pdf": "v29 available; automated PDF/database/UI checks passed; new DNI flow pending holder check"
 }

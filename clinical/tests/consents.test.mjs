@@ -345,3 +345,89 @@ test("an audit failure rolls back the signed document and its model atomically",
   );
   await s.asUser();
 });
+
+test("integrated v2 requires the patient document number and preserves it with mixed-version encrypted recovery", async () => {
+  await s.asUser();
+  const f = await consentFixture(patient.payload.name, { inline: true });
+  for (const fields of [
+    { ...f.fields, patient_document: "" },
+    { ...f.fields, patient_document: "a".repeat(41) },
+    { ...f.fields, patient_document: "FICT\n0001" },
+    { ...f.fields, render_version: 1 },
+  ])
+    await denied("22023", () =>
+      call("clinical_consent_sign", [
+        patient.id,
+        crypto.randomUUID(),
+        f.model,
+        JSON.stringify(fields),
+      ]),
+    );
+  const badModel = {
+    ...JSON.parse(f.model),
+    document_text: JSON.stringify({
+      body: "Prueba",
+      declaration: "Sin campo de diagnóstico",
+      revocation: "Retirada",
+    }),
+  };
+  await denied("22023", () =>
+    call("clinical_consent_sign", [
+      patient.id,
+      crypto.randomUUID(),
+      JSON.stringify(badModel),
+      f.payload,
+    ]),
+  );
+  const id = crypto.randomUUID(),
+    savedV2 = await call("clinical_consent_sign", [
+      patient.id,
+      id,
+      f.model,
+      f.payload,
+    ]);
+  assert.equal(readConsent(savedV2.payload_json).patient_document, "FICT-0001");
+  const retrieved = await call("clinical_consent_get", [patient.id, id]);
+  await verifyConsent(retrieved.consent, retrieved.model);
+  assert.deepEqual(
+    await call("clinical_consent_sign", [patient.id, id, f.model, f.payload]),
+    savedV2,
+  );
+  const snapshot = validateSnapshot(await s.rpc("clinical_backup_export_test"));
+  assert.ok(
+    snapshot.consents.some(
+      (c) => JSON.parse(c.payload_json).render_version === 1,
+    ),
+  );
+  assert.ok(
+    snapshot.consents.some(
+      (c) => JSON.parse(c.payload_json).render_version === 2,
+    ),
+  );
+  const phrase = "frase ficticia de documento integrado";
+  const restored = await restoreEncryptedToSandbox(
+    await encryptBackup(snapshot, phrase),
+    phrase,
+  );
+  try {
+    assert.equal(restored.restoredHash, await snapshotDigest(snapshot));
+  } finally {
+    await restored.db.close();
+  }
+  const target = await testSource();
+  try {
+    await target.db.exec("delete from clinical_private.authorized_clinicians");
+    await target.db.exec(destinationGuard("integrated-consent-target"));
+    await target.db.exec(
+      (await recoveryDataSql(snapshot, "integrated-consent-target")).sql,
+    );
+    assert.equal(
+      await snapshotDigest(
+        (await target.db.query(snapshotQuery(snapshot))).rows[0].snapshot,
+      ),
+      await snapshotDigest(snapshot),
+    );
+  } finally {
+    await target.db.close();
+  }
+});
