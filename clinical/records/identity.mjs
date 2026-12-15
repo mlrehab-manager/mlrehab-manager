@@ -1,10 +1,11 @@
-export const IDENTITY_FIELDS = [
+const CORE_IDENTITY_FIELDS = [
   "given_name",
   "family_name",
   "birth_date",
   "phone",
   "email",
 ];
+export const IDENTITY_FIELDS = [...CORE_IDENTITY_FIELDS, "address", "dni"];
 export const NOTE_FIELDS = [
   "reason",
   "precautions",
@@ -24,10 +25,14 @@ export function normalizeIdentity(value, requireNames = true) {
     throw new Error("Identificación no válida");
   const result = {};
   for (const field of IDENTITY_FIELDS) {
+    if (!CORE_IDENTITY_FIELDS.includes(field) && !Object.hasOwn(value, field))
+      continue;
     const raw = Object.hasOwn(value, field) ? value[field] : "";
     if (typeof raw !== "string" || /[\u0000-\u001f\u007f-\u009f]/u.test(raw))
       throw new Error("La identificación requiere texto");
-    const v = text(raw);
+    let v = text(raw);
+    if (field === "dni")
+      v = v.replace(/[ -]/gu, "").replace(/[a-z]/gu, (c) => c.toUpperCase());
     if (
       ["given_name", "family_name"].includes(field) &&
       ([...v].length > 80 || (requireNames && !v))
@@ -68,12 +73,22 @@ export function normalizeIdentity(value, requireNames = true) {
       ([...v].length > 254 || (v && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/u.test(v)))
     )
       throw new Error("Correo no válido");
+    if (field === "address" && [...v].length > 500)
+      throw new Error("El domicilio admite hasta 500 caracteres");
+    if (field === "dni" && v && !/^[A-Z0-9]{3,20}$/u.test(v))
+      throw new Error("Revisa el DNI/NIE: usa entre 3 y 20 letras o números");
     result[field] = v;
   }
   return result;
 }
 export function validateClinicalPatient(value) {
-  const keys = ["record_type", "name", ...IDENTITY_FIELDS, ...NOTE_FIELDS];
+  const keys = [
+    "record_type",
+    "name",
+    ...CORE_IDENTITY_FIELDS,
+    ...["address", "dni"].filter((k) => value && Object.hasOwn(value, k)),
+    ...NOTE_FIELDS,
+  ];
   if (
     !value ||
     typeof value !== "object" ||
@@ -84,7 +99,12 @@ export function validateClinicalPatient(value) {
   )
     throw new Error("Ficha clínica no válida");
   const identity = normalizeIdentity(
-    Object.fromEntries(IDENTITY_FIELDS.map((k) => [k, value[k]])),
+    Object.fromEntries(
+      IDENTITY_FIELDS.filter((k) => Object.hasOwn(value, k)).map((k) => [
+        k,
+        value[k],
+      ]),
+    ),
   );
   if (
     IDENTITY_FIELDS.some((k) => identity[k] !== value[k]) ||

@@ -31,6 +31,7 @@ async function mockAuth(
     catalogMode = "ok",
     dataMode = "test",
     practiceMode = "ready",
+    storedAppointments = [],
   } = {},
 ) {
   let backupCheck = null;
@@ -57,7 +58,7 @@ async function mockAuth(
     archived_at: p.archived_at,
   }));
   const customExercises = [];
-  const appointments = [],
+  const appointments = structuredClone(storedAppointments),
     sessions = [];
   let agendaConflictGiven = false;
   let conflictGiven = false;
@@ -1190,6 +1191,21 @@ test("typing while a save is pending stays as a newer unsaved draft after confir
   );
 });
 
+function storedAppointment(local, minutes, index = 1) {
+  const start = new Date(local + "Z");
+  start.setUTCHours(start.getUTCHours() - 1);
+  return {
+    id: `77777777-7777-4777-8777-${String(index).padStart(12, "0")}`,
+    clinician_id: userId,
+    patient_id: backupFixture.patients[0].id,
+    starts_at: start.toISOString(),
+    ends_at: new Date(+start + minutes * 60000).toISOString(),
+    local,
+    status: "scheduled",
+    revision: 1,
+    visit_type: "follow_up",
+  };
+}
 async function authorizeAgenda(page, options = {}) {
   const calls = await mockAuth(page, options);
   await login(page);
@@ -1238,7 +1254,7 @@ test("private agenda books, reopens, reschedules and cancels a fictional appoint
   const calls = await authorizeAgenda(page);
   await bookAppointment(page);
   await expect(page.locator("#appointment-patient")).toBeDisabled();
-  await expect(page.locator("#agenda-list")).toContainText("09:00–09:45");
+  await expect(page.locator("#agenda-list")).toContainText("09:00–10:00");
   const args = JSON.parse(
     calls.find((c) => c.path.endsWith("clinical_appointment_save_typed"))
       .postBody,
@@ -1254,7 +1270,7 @@ test("private agenda books, reopens, reschedules and cancels a fictional appoint
   await page.locator("#appointment-start").fill("2026-11-20T11:30");
   page = await navigate(page, "agenda");
   await page.locator("#appointment-form button").click();
-  await expect(page.locator("#agenda-list")).toContainText("11:30–12:15");
+  await expect(page.locator("#agenda-list")).toContainText("11:30–12:30");
   page = await navigate(page, "agenda");
   await page.locator("#appointment-status").selectOption("cancelled");
   page = await navigate(page, "agenda");
@@ -2194,7 +2210,7 @@ test("v5 encrypted copies preserve optional intake fields and accept older recor
   await page.locator("#backup-inspect button").click();
   await expect(page.getByRole("status")).toContainText("Archivo verificado");
 });
-async function createClinicalPatient(page, birth = "1990-01-02") {
+async function createClinicalPatient(page, birth = "1990-01-02", contact = {}) {
   page = await navigate(owner(page), "patients");
   await page.locator("#patient-new").click();
   for (const [field, value] of Object.entries({
@@ -2203,6 +2219,7 @@ async function createClinicalPatient(page, birth = "1990-01-02") {
     birth_date: birth,
     phone: "",
     email: "synthetic@example.invalid",
+    ...contact,
   }))
     await page.locator("#patient-create-" + field).fill(value);
   const response = page.waitForResponse(
@@ -2214,6 +2231,79 @@ async function createClinicalPatient(page, birth = "1990-01-02") {
   if (await page.locator("#patient-create-form").isVisible()) return page;
   return openPatient(page, false, birth);
 }
+
+test("patient contact fields save on creation and remain after editing in a new tab", async ({
+  page,
+}, testInfo) => {
+  const calls = await mockAuth(page, { dataMode: "clinical" });
+  await authorized(page);
+  const parent = page;
+  page = await createClinicalPatient(page, "1990-01-02", {
+    address: "  Calle de Ejemplo  1, puerta 2 ",
+    dni: "12345678-z",
+  });
+  await expect(page.locator("#patient-address")).toHaveValue(
+    "Calle de Ejemplo 1, puerta 2",
+  );
+  await expect(page.locator("#patient-dni")).toHaveValue("12345678Z");
+  await page.screenshot({
+    path: testInfo.outputPath("patient-contact.png"),
+    fullPage: true,
+  });
+  await expect(
+    page
+      .locator("#patient-form")
+      .getByLabel("DNI/NIE (opcional)", { exact: true }),
+  ).toBeVisible();
+  await expect(parent.locator("#patient-list")).not.toContainText("12345678Z");
+  await page.locator("#patient-address").fill("  Otra calle  2 ");
+  await page.locator("#patient-dni").fill("x1234567-l");
+  await page.locator("#patient-history").fill("Historia sintética conservada");
+  await returnPatientToDirectory(page, "#patient-finish");
+  page = await openPatient(parent, false, "1990-01-02");
+  await expect(page.locator("#patient-address")).toHaveValue("Otra calle 2");
+  await expect(page.locator("#patient-dni")).toHaveValue("X1234567L");
+  await expect(page.locator("#patient-history")).toHaveValue(
+    "Historia sintética conservada",
+  );
+  const writes = calls.filter((c) =>
+    c.path.endsWith("/clinical_patient_save_fields_test"),
+  );
+  expect(writes).toHaveLength(1);
+  expect(JSON.parse(writes[0].postBody).p_fields).toMatchObject({
+    address: "Otra calle 2",
+    dni: "X1234567L",
+  });
+  await page.locator("#patient-address").fill("");
+  await page.locator("#patient-dni").fill("");
+  await returnPatientToDirectory(page, "#patient-finish");
+  page = await openPatient(parent, false, "1990-01-02");
+  await expect(page.locator("#patient-address")).toHaveValue("");
+  await expect(page.locator("#patient-dni")).toHaveValue("");
+  await expect(page.locator("#patient-history")).toHaveValue(
+    "Historia sintética conservada",
+  );
+});
+
+test("patient contact fields stay optional and invalid identification keeps the draft without a write", async ({
+  page,
+}) => {
+  const calls = await mockAuth(page, { dataMode: "clinical" });
+  await authorized(page);
+  page = await createClinicalPatient(page);
+  await expect(page.locator("#patient-address")).toHaveValue("");
+  await expect(page.locator("#patient-dni")).toHaveValue("");
+  await page.locator("#patient-address").fill("Calle de Ejemplo 1");
+  await page.locator("#patient-dni").fill("12/");
+  await page.locator("#patient-form button[type=submit]").click();
+  await expect(page.getByRole("status")).toContainText("Revisa el DNI/NIE");
+  await expect(page.locator("#patient-address")).toHaveValue(
+    "Calle de Ejemplo 1",
+  );
+  expect(
+    calls.filter((c) => c.path.endsWith("/clinical_patient_save_fields_test")),
+  ).toHaveLength(0);
+});
 
 test("verified clinical mode registers identities, supports namesakes and includes clinical records in agenda", async ({
   page,
@@ -2626,7 +2716,7 @@ test("weekly calendar has five weekdays, omits 14:00 and directly books the tapp
   const cell = page.locator(
     '#agenda-calendar td[data-date="2026-11-18"][data-hour="11"]',
   );
-  await expect(cell.locator(".agenda-event")).toContainText("11:00–11:45");
+  await expect(cell.locator(".agenda-event")).toContainText("11:00–12:00");
   await expect(cell.locator(".agenda-slot-add")).toHaveCount(0);
   const child = await openAgendaTab(page, cell.locator(".agenda-event"));
   await expect(child.locator("#session-form")).toBeVisible();
@@ -2644,17 +2734,12 @@ test("weekly calendar has five weekdays, omits 14:00 and directly books the tapp
   );
 });
 
-test("long and half-hour appointments occupy every overlapping slot and cancellation frees them", async ({
+test("stored long and half-hour appointments occupy every overlapping slot and cancellation frees them", async ({
   page,
 }) => {
-  await authorizeAgenda(page);
-  await page
-    .locator('[data-slot-date="2026-11-20"][data-slot-hour="9"]')
-    .click();
-  await page.locator("#appointment-patient").selectOption({ index: 1 });
-  await page.locator("#appointment-start").fill("2026-11-20T09:30");
-  await page.locator("#appointment-minutes").fill("90");
-  await page.locator("#appointment-form button").click();
+  await authorizeAgenda(page, {
+    storedAppointments: [storedAppointment("2026-11-20T09:30", 90)],
+  });
   for (const hour of ["9", "10"]) {
     const cell = page.locator(
       `#agenda-calendar td[data-date="2026-11-20"][data-hour="${hour}"]`,
@@ -2988,22 +3073,15 @@ test("visit colours follow the stored type and survive reopening and a fresh log
     await expect(page.locator(`#agenda-calendar .type-${type}`)).toHaveCount(1);
 });
 
-test("several appointments within an hour remain selectable in the compact grid", async ({
+test("several stored appointments within an hour remain selectable in the compact grid", async ({
   page,
 }) => {
-  await authorizeAgenda(page);
-  await page
-    .locator('[data-slot-date="2026-11-18"][data-slot-hour="9"]')
-    .click();
-  await page.locator("#appointment-patient").selectOption({ index: 1 });
-  await page.locator("#appointment-minutes").fill("30");
-  await page.locator("#appointment-form button").click();
-  await page.locator("#agenda-new").click();
-  await page.locator("#appointment-patient").selectOption({ index: 1 });
-  await page.locator("#appointment-start").fill("2026-11-18T09:30");
-  await page.locator("#appointment-minutes").fill("30");
-  await page.locator("#appointment-visit-type").selectOption("gym");
-  await page.locator("#appointment-form button").click();
+  await authorizeAgenda(page, {
+    storedAppointments: [
+      storedAppointment("2026-11-18T09:00", 30),
+      { ...storedAppointment("2026-11-18T09:30", 30, 2), visit_type: "gym" },
+    ],
+  });
   const group = page.locator(
     '#agenda-calendar td[data-date="2026-11-18"][data-hour="9"] .agenda-event-group',
   );
@@ -4112,6 +4190,71 @@ test("consent uncertain save retries the same immutable request without changing
   ).toBe(firstRequest);
 });
 
+test("hourly appointments always submit sixty minutes for a new booking", async ({
+  page,
+}) => {
+  const calls = await authorizeAgenda(page);
+  await page.locator("#agenda-new").click();
+  await page.locator("#appointment-patient").selectOption({ index: 1 });
+  await page.locator("#appointment-start").fill("2026-11-20T09:00");
+  await expect(page.locator("#appointment-minutes")).toHaveValue("60");
+  await expect(page.locator("#appointment-minutes")).toHaveAttribute(
+    "readonly",
+    "",
+  );
+  await page.locator("#appointment-minutes").evaluate((el) => {
+    el.value = "45";
+  });
+  await page.locator("#appointment-form button").click();
+  await expect(page.locator("#agenda-list")).toContainText("09:00–10:00");
+  const write = calls.find((c) =>
+    c.path.endsWith("/clinical_appointment_save_typed"),
+  );
+  expect(JSON.parse(write.postBody).p_minutes).toBe(60);
+  await expect(page.locator("#appointment-minutes")).toHaveValue("60");
+});
+
+test("hourly appointments move older short bookings to sixty minutes and cancel without rewriting their interval", async ({
+  page,
+}) => {
+  const old = storedAppointment("2026-11-20T09:00", 45);
+  const cancelled = storedAppointment("2026-11-20T10:00", 30, 2);
+  const calls = await authorizeAgenda(page, {
+    storedAppointments: [old, cancelled],
+  });
+  await page.locator("#agenda-organize").click();
+  await page
+    .locator('td[data-date="2026-11-20"][data-hour="9"] .agenda-event')
+    .click();
+  await page.locator("#agenda-move-start").fill("2026-11-20T11:00");
+  await page.locator("#agenda-move-save").click();
+  await expect(
+    page.locator('td[data-date="2026-11-20"][data-hour="11"] .agenda-event'),
+  ).toContainText("11:00–12:00");
+  await page
+    .locator('td[data-date="2026-11-20"][data-hour="10"] .agenda-event')
+    .click();
+  await page.locator("#agenda-action-cancel").click();
+  await page.locator("#agenda-cancel-save").click();
+  const writes = calls
+    .filter((c) => c.path.endsWith("/clinical_appointment_save_typed"))
+    .map((c) => JSON.parse(c.postBody));
+  expect(writes).toHaveLength(2);
+  expect(writes[0]).toMatchObject({
+    p_id: old.id,
+    p_minutes: 60,
+    p_start_local: "2026-11-20T11:00",
+  });
+  expect(writes[1]).toMatchObject({
+    p_id: cancelled.id,
+    p_minutes: 30,
+    p_status: "cancelled",
+    p_start_local: "2026-11-20T10:00",
+  });
+  await page.locator("#agenda-saved-list summary").click();
+  await expect(page.locator("#agenda-list")).toContainText("10:00–10:30");
+});
+
 async function organizeSavedAppointment(page) {
   const calls = await authorizeAgenda(page);
   await bookAppointment(page);
@@ -4141,7 +4284,7 @@ test("organize moves the same appointment by tapping a destination and preserves
   ).toBeVisible();
   await expect(
     page.locator('td[data-date="2026-11-20"][data-hour="11"] .agenda-event'),
-  ).toContainText("11:00–11:45");
+  ).toContainText("11:00–12:00");
   const writes = calls
     .filter((c) => c.path.endsWith("clinical_appointment_save_typed"))
     .map((c) => JSON.parse(c.postBody));
@@ -4150,7 +4293,7 @@ test("organize moves the same appointment by tapping a destination and preserves
     p_id: expect.any(String),
     p_patient_id: writes[0].p_patient_id,
     p_expected_revision: 1,
-    p_minutes: 45,
+    p_minutes: 60,
     p_visit_type: writes[0].p_visit_type,
     p_status: "scheduled",
   });

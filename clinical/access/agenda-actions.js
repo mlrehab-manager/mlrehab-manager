@@ -18,7 +18,7 @@ export function installAgendaActions({
     <p id="agenda-action-summary"></p><p id="agenda-action-error" role="alert"></p>
     <form id="agenda-move-form"><label for="agenda-move-start">Nueva fecha y hora · Madrid</label>
       <input id="agenda-move-start" type="datetime-local" min="2020-01-01T00:00" max="2100-12-31T23:59" step="60" required>
-      <p>Se mantienen el paciente, la duración y el tipo de visita.</p>
+      <p>La cita ocupará 60 minutos. Se mantienen el paciente y el tipo de visita.</p>
       <button id="agenda-move-save" type="submit" class="primary">Guardar nueva hora</button>
       <button id="agenda-move-pick" type="button">Elegir hueco en la agenda</button>
     </form>

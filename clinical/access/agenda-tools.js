@@ -20,6 +20,9 @@ import {
   installExercisePicker,
 } from "./exercise-picker.js";
 const $ = (id) => document.getElementById(id);
+const APPOINTMENT_MINUTES = 60;
+const savedMinutes = (row) =>
+  Math.round((Date.parse(row.ends_at) - Date.parse(row.starts_at)) / 60000);
 const sessionFields = ["evolution", "passive", "exercise"];
 let appointment = null,
   session = null,
@@ -74,7 +77,7 @@ export function clearAgendaData() {
   $("session-state").textContent = "";
   $("appointment-patient").replaceChildren();
   $("appointment-start").value = "";
-  $("appointment-minutes").value = "45";
+  $("appointment-minutes").value = String(APPOINTMENT_MINUTES);
   $("appointment-status").value = "scheduled";
   $("appointment-visit-type").value = "follow_up";
   sessionFields.forEach((f) => ($(`session-${f}`).value = ""));
@@ -393,9 +396,8 @@ export function installAgendaTools({
           p_expected_revision: row.revision,
           p_patient_id: row.patient_id,
           p_start_local: start,
-          p_minutes: Math.round(
-            (Date.parse(row.ends_at) - Date.parse(row.starts_at)) / 60000,
-          ),
+          p_minutes:
+            status === "cancelled" ? savedMinutes(row) : APPOINTMENT_MINUTES,
           p_status: status,
           p_visit_type: visitType(row.visit_type),
         },
@@ -500,7 +502,7 @@ export function installAgendaTools({
         $("appointment-patient").value = "";
         $("appointment-start").value =
           `${day}T${String(hour).padStart(2, "0")}:00`;
-        $("appointment-minutes").value = "45";
+        $("appointment-minutes").value = String(APPOINTMENT_MINUTES);
         $("appointment-status").value = "scheduled";
         $("appointment-visit-type").querySelector(
           '[value="unclassified"]',
@@ -559,7 +561,10 @@ export function installAgendaTools({
           p_expected_revision: previous?.revision ?? null,
           p_patient_id: sent.patient_id,
           p_start_local: sent.start,
-          p_minutes: Number(sent.minutes),
+          p_minutes:
+            sent.status === "cancelled" && previous
+              ? savedMinutes(previous)
+              : APPOINTMENT_MINUTES,
           p_status: sent.status,
           p_visit_type: sent.visit_type,
         },
