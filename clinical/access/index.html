@@ -594,6 +594,8 @@
                         min="5"
                         max="240"
                         step="5"
+                        value="60"
+                        readonly
                         required
                       />
                     </div>
@@ -784,6 +786,31 @@
                           autocomplete="off"
                         />
                       </div>
+                      <div class="field">
+                        <label for="patient-create-dni"
+                          >DNI/NIE ficticio (opcional)</label
+                        >
+                        <input
+                          id="patient-create-dni"
+                          type="text"
+                          minlength="3"
+                          maxlength="20"
+                          autocomplete="off"
+                          autocapitalize="characters"
+                          spellcheck="false"
+                        />
+                      </div>
+                      <div class="field field-full">
+                        <label for="patient-create-address"
+                          >Domicilio ficticio (opcional)</label
+                        >
+                        <input
+                          id="patient-create-address"
+                          type="text"
+                          maxlength="500"
+                          autocomplete="off"
+                        />
+                      </div>
                     </div>
                     <button type="submit">Crear ficha ficticia</button>
                   </fieldset>
@@ -879,6 +906,31 @@
                         id="patient-email"
                         type="email"
                         maxlength="254"
+                        autocomplete="off"
+                      />
+                    </div>
+                    <div class="field">
+                      <label for="patient-dni"
+                        >DNI/NIE ficticio (opcional)</label
+                      >
+                      <input
+                        id="patient-dni"
+                        type="text"
+                        minlength="3"
+                        maxlength="20"
+                        autocomplete="off"
+                        autocapitalize="characters"
+                        spellcheck="false"
+                      />
+                    </div>
+                    <div class="field field-full">
+                      <label for="patient-address"
+                        >Domicilio ficticio (opcional)</label
+                      >
+                      <input
+                        id="patient-address"
+                        type="text"
+                        maxlength="500"
                         autocomplete="off"
                       />
                     </div>

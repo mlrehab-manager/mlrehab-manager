@@ -1,3 +1,4 @@
+import { IDENTITY_FIELDS } from "../records/identity.mjs";
 let mode = "test";
 let staticText;
 let originals;
@@ -43,13 +44,7 @@ export function setDataMode(next) {
     .forEach((node) => (node.hidden = isClinicalMode()));
   document.getElementById("patient-prepare").hidden = isClinicalMode();
   document.getElementById("patient-create-identity").hidden = !isClinicalMode();
-  for (const field of [
-    "given_name",
-    "family_name",
-    "birth_date",
-    "phone",
-    "email",
-  ]) {
+  for (const field of IDENTITY_FIELDS) {
     const input = document.getElementById("patient-create-" + field);
     input.disabled = !isClinicalMode();
     input.required =

@@ -36,4 +36,6 @@ El inicio por contraseña no usa redirecciones de OAuth. Revisa también la URL 
 
 La entrada habitual independiente incluye [recuperación por código de correo y autenticador](./password-recovery.md). Requiere configurar la plantilla de recuperación y comprobar la entrega del correo; la actualización del código no configura el servicio de envío.
 
+La ampliación de [domicilio, DNI/NIE y citas de una hora](./patient-contact.md) requiere la migración `patient_contact_fields` y el esquema reconstruible de 20 migraciones. Sus instrucciones describen la compatibilidad con las fichas y copias anteriores.
+
 Las pruebas usan documentos y cuentas ficticios: validación, permisos, aislamiento, auditoría atómica, revisiones, exposición de archivos públicos, firma/archivo/descarga y limpieza de respuestas tardías. Chromium y WebKit no sustituyen la comprobación en el iPad físico. La publicación y las pruebas técnicas no certifican el cumplimiento global de las obligaciones de la consulta.

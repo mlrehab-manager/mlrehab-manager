@@ -330,6 +330,9 @@ export function installPatientTools({
                 IDENTITY_FIELDS.map((k) => [k, $("patient-create-" + k).value]),
               ),
             );
+          if (identity)
+            for (const key of ["address", "dni"])
+              if (!identity[key]) delete identity[key];
         } catch (error) {
           message(error.message);
           return;
