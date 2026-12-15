@@ -1,5 +1,9 @@
 import { setDataMode, modeText } from "./data-mode.js";
 import {
+  installPasswordRecovery,
+  discardAuthURL,
+} from "./password-recovery.js";
+import {
   installPracticeConfiguration,
   clearPracticeConfiguration,
 } from "./practice-configuration.js";
@@ -26,6 +30,7 @@ import {
   hasAgendaChanges,
 } from "./agenda-tools.js";
 let patientTabs = null,
+  passwordRecovery = null,
   patientTools = null,
   agendaTools = null,
   patientRefreshPending = false,
@@ -61,6 +66,7 @@ function clearSetup() {
 function reset() {
   epoch++;
   active = false;
+  passwordRecovery?.reset();
   patientTabs?.closeAll();
   patientRefreshPending = false;
   agendaRefreshPending = false;
@@ -100,6 +106,7 @@ function qrSource(svg) {
   throw new Error("Invalid QR");
 }
 
+const discardedAuthLink = discardAuthURL();
 if (location.origin !== ACCESS_ORIGIN || window.self !== window.top) {
   message(
     "Acceso bloqueado: abre la dirección de pruebas autorizada en una ventana propia.",
@@ -137,6 +144,11 @@ if (location.origin !== ACCESS_ORIGIN || window.self !== window.top) {
   installAppShell({ isAuthorized: () => active && !$("complete").hidden });
   reset();
   message("Introduce la cuenta que has creado para la aplicación.");
+  passwordRecovery = installPasswordRecovery({
+    message,
+    canStart: () => !active && !$("login").hidden,
+    discardedLink: discardedAuthLink,
+  });
 
   async function run(operation) {
     if (busy) return;

@@ -52,7 +52,128 @@
           required
         />
         <button type="submit">Entrar</button>
+        <button
+          id="password-recovery-start"
+          type="button"
+          class="recovery-secondary"
+          hidden
+        >
+          He olvidado mi contraseña
+        </button>
       </form>
+      <section
+        id="password-recovery"
+        hidden
+        aria-labelledby="password-recovery-title"
+      >
+        <h2 id="password-recovery-title">Recuperar contraseña</h2>
+        <p>Necesitarás acceder a tu correo y usar tu autenticador habitual.</p>
+        <form id="recovery-email-form">
+          <fieldset id="recovery-email-fields">
+            <label for="recovery-email">Correo de tu cuenta de MLREHAB</label>
+            <input
+              id="recovery-email"
+              type="email"
+              autocomplete="username"
+              maxlength="254"
+              required
+            />
+            <button type="submit">Enviar código por correo</button>
+            <button
+              id="recovery-have-code"
+              type="submit"
+              class="recovery-secondary"
+            >
+              Ya tengo un código
+            </button>
+          </fieldset>
+        </form>
+        <form id="recovery-code-form" hidden>
+          <fieldset id="recovery-code-fields">
+            <label for="recovery-email-code">Código recibido por correo</label>
+            <input
+              id="recovery-email-code"
+              type="text"
+              inputmode="numeric"
+              autocomplete="one-time-code"
+              pattern="[0-9]{6,10}"
+              minlength="6"
+              maxlength="10"
+              required
+            />
+            <button type="submit">Comprobar código del correo</button>
+            <button
+              id="recovery-resend"
+              type="button"
+              class="recovery-secondary"
+            >
+              Reenviar código
+            </button>
+          </fieldset>
+        </form>
+        <form id="recovery-factor-form" hidden>
+          <fieldset id="recovery-factor-fields">
+            <label id="recovery-factor-label" for="recovery-factor" hidden
+              >Autenticador de MLREHAB</label
+            >
+            <select id="recovery-factor" hidden></select>
+            <label for="recovery-auth-code"
+              >Código de 6 dígitos de tu autenticador</label
+            >
+            <input
+              id="recovery-auth-code"
+              type="text"
+              inputmode="numeric"
+              autocomplete="one-time-code"
+              pattern="[0-9]{6}"
+              maxlength="6"
+              required
+            />
+            <button type="submit">Comprobar autenticador</button>
+          </fieldset>
+        </form>
+        <form id="recovery-password-form" hidden>
+          <fieldset id="recovery-password-fields">
+            <p>
+              Usa entre 15 y 64 caracteres. Puedes generar la contraseña con
+              Contraseñas de Apple.
+            </p>
+            <label for="recovery-password">Nueva contraseña de MLREHAB</label>
+            <input
+              id="recovery-password"
+              type="password"
+              autocomplete="new-password"
+              minlength="15"
+              maxlength="64"
+              required
+            />
+            <label for="recovery-password-confirm"
+              >Repite la nueva contraseña</label
+            >
+            <input
+              id="recovery-password-confirm"
+              type="password"
+              autocomplete="new-password"
+              minlength="15"
+              maxlength="64"
+              required
+            />
+            <p>
+              El cambio cerrará las sesiones de MLREHAB. Después entrarás con la
+              nueva contraseña y tu autenticador.
+            </p>
+            <button type="submit">Cambiar contraseña y cerrar sesiones</button>
+          </fieldset>
+        </form>
+        <div id="recovery-close" hidden>
+          <button id="recovery-close-retry" type="button">
+            Comprobar cierre de sesiones
+          </button>
+        </div>
+        <button id="recovery-cancel" type="button" class="recovery-secondary">
+          Volver al acceso
+        </button>
+      </section>
       <section id="enrollment" hidden>
         <h2>Configura el segundo factor</h2>
         <p>

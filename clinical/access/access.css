@@ -70,6 +70,10 @@ button:disabled {
   background: transparent;
   color: #222;
 }
+.recovery-secondary {
+  background: transparent;
+  color: #222;
+}
 #status {
   padding: 12px;
   background: #e9e5de;
@@ -256,6 +260,7 @@ main {
 }
 main > form,
 main > #enrollment,
+main > #password-recovery,
 main > #reserve,
 main > #closed {
   padding: 24px;
