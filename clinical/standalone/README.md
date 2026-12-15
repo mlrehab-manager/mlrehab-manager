@@ -34,4 +34,6 @@ El cambio de alojamiento conserva el proyecto Supabase habitual. La copia clíni
 
 El inicio por contraseña no usa redirecciones de OAuth. Revisa también la URL de sitio y las redirecciones permitidas de Supabase para los enlaces de recuperación de cuenta. Mantén las anteriores durante la transición y retíralas cuando dejen de ser necesarias. La configuración de Auth se gestiona por separado del esquema; la migración no cambia cuentas, contraseñas, MFA ni habilita registros.
 
+La entrada habitual independiente incluye [recuperación por código de correo y autenticador](./password-recovery.md). Requiere configurar la plantilla de recuperación y comprobar la entrega del correo; la actualización del código no configura el servicio de envío.
+
 Las pruebas usan documentos y cuentas ficticios: validación, permisos, aislamiento, auditoría atómica, revisiones, exposición de archivos públicos, firma/archivo/descarga y limpieza de respuestas tardías. Chromium y WebKit no sustituyen la comprobación en el iPad físico. La publicación y las pruebas técnicas no certifican el cumplimiento global de las obligaciones de la consulta.
