@@ -21,5 +21,8 @@ jobs:
       - run: npm run test:clinical
       - run: npm run test:access
       - run: npm run test:access:apple
+      - run: npm run test:standalone:build
+      - run: npm run test:standalone
+      - run: npm run test:standalone:apple
       - run: npm run test:backup-crypto
       - run: npm run test:recovery

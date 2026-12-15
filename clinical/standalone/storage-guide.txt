@@ -1,0 +1,24 @@
+MLREHAB · ALMACENAMIENTO Y RECUPERACIÓN INDEPENDIENTES
+
+El navegador usa la cuenta de MLREHAB en Supabase con contraseña y autenticador. La interfaz se aloja en Cloudflare y no requiere una cuenta ni una suscripción de ChatGPT para utilizarla.
+
+DATOS Y MODELOS
+Supabase conserva pacientes, citas, sesiones, ejercicios propios, evidencias firmadas y auditoría en funciones protegidas por sesión, MFA y propietario. Los PDF originales, perfil y documentos de consulta se instalan una vez desde el archivo privado de configuración y se consultan después de entrar. La descarga de la configuración no incluye pacientes ni contraseñas y debe custodiarse aparte de la copia clínica.
+
+COPIAS
+Después de una jornada con cambios, crea una copia cifrada, guárdala en Archivos y vuelve a comprobarla desde ese destino. Conserva la frase separada y recuperable aunque pierdas el iPad. La sincronización entre iPad e iPhone en el mismo iCloud no es una segunda copia independiente. Registra solo comprobaciones realizadas.
+Cuando dispongas del Mac, guarda otra copia fuera de iCloud y compruébala desde ese equipo protegido. Mantén las copias anteriores hasta verificar la nueva. La rotación de copias no autoriza a eliminar historias clínicas. La operación es manual y los planes gratuitos no ofrecen recuperación ni disponibilidad ilimitadas.
+
+RECONSTRUCCIÓN
+Si falla el alojamiento, puede reconstruirse desde el código y el paquete público para el origen autorizado. Si falla la base, utiliza el procedimiento de recuperación en un destino separado y vacío. Nunca ensayes sobre la base habitual. Recupera las cuentas y autenticadores por su procedimiento separado, instala el esquema vigente, restaura y contrasta la copia clínica y reinstala el JSON de configuración de consulta después de entrar con MFA. Las evidencias ya firmadas conservan su propio modelo en la copia clínica.
+
+CONTRATOS Y CUSTODIA
+Conserva las condiciones y DPA aplicables a Supabase y Cloudflare y revisa los del almacenamiento de copias que utilices. La base está configurada en Frankfurt; el alojamiento, los metadatos y el soporte pueden implicar otras ubicaciones. No se afirma almacenamiento exclusivamente europeo.
+No adjuntes historias, PDF firmados ni copias clínicas a chats de desarrollo o incidencias públicas. Antes de entregar el iPad para firmar, muestra solo el documento correspondiente y usa Acceso guiado con supervisión.
+
+REFERENCIAS
+https://supabase.com/legal/customer-resources/data-processing-addendum
+https://supabase.com/legal/privacy-resources/data-residency-and-transfers-faq
+https://www.cloudflare.com/cloudflare-customer-dpa/
+https://www.cloudflare.com/terms/
+https://www.aepd.es/guias/guia-profesionales-sector-sanitario.pdf
