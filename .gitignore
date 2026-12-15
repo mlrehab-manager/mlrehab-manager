@@ -8,3 +8,5 @@ playwright-report/
 *.dump
 *.backup
 clinical/access-dist/
+clinical/standalone-dist/
+clinical/standalone-recovery-dist/

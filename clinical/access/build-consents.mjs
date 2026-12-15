@@ -9,12 +9,16 @@ import {
 // Test builds use conspicuously synthetic documents. They never substitute for the owner's models.
 export async function buildConsents(
   output,
-  { models = process.env.MLREHAB_CONSENT_MODELS_DIR, local = false } = {},
+  {
+    models = process.env.MLREHAB_CONSENT_MODELS_DIR,
+    local = false,
+    reviews: reviewInput = process.env.MLREHAB_CONSENT_REVIEWS,
+  } = {},
 ) {
   if (!models && !local)
     throw new Error("Faltan los seis modelos privados de consentimiento");
   const catalog = [];
-  const reviews = readConsentReviews(process.env.MLREHAB_CONSENT_REVIEWS);
+  const reviews = readConsentReviews(reviewInput);
   for (const entry of CONSENT_CATALOG) {
     let bytes;
     if (models)

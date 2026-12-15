@@ -1,0 +1,32 @@
+MLREHAB · PROVEEDORES DEL ALOJAMIENTO INDEPENDIENTE
+
+Responsable: {{name}} · Colegiado {{registration}}
+Dirección: {{address}}
+Contacto: {{email}}
+Versión: {{date}}
+
+La aplicación se utiliza con la cuenta de MLREHAB y su autenticador. ChatGPT es una herramienta de desarrollo y no interviene en ese inicio de sesión. No envíes historias clínicas al chat ni al repositorio de código.
+
+SUPABASE · DATOS Y AUTENTICACIÓN
+La base habitual está configurada en Frankfurt. El navegador envía los datos directamente a Supabase; las tablas privadas no permiten acceso directo del cliente. El acceso a las funciones requiere usuario admitido, sesión vigente y MFA. Los consentimientos originales y el perfil profesional se recuperan después de ese control.
+Condiciones: https://supabase.com/terms
+DPA: https://supabase.com/legal/customer-resources/data-processing-addendum
+Regiones y transferencias: https://supabase.com/legal/privacy-resources/data-residency-and-transfers-faq
+Subencargados: https://supabase.com/legal/subprocessor-list
+Límites y copias: https://supabase.com/docs/guides/platform/backups
+El plan Free tiene límites y puede pausar proyectos inactivos. Las copias externas verificadas siguen siendo necesarias. La región europea de la base no demuestra que todos los metadatos o el soporte permanezcan en la UE.
+
+CLOUDFLARE · INTERFAZ WEB
+Cloudflare sirve los archivos públicos de la interfaz, el código y los recursos gráficos. El paquete público no incluye fichas, firmas, los PDF originales ni el perfil profesional privado. El alojamiento puede tratar direcciones IP y otros metadatos de acceso y controla el código servido al navegador. Protege la cuenta administrativa y revisa sus accesos. No habilites captura de formularios, proxys de datos clínicos ni analítica de contenido sin revisar su impacto.
+Condiciones: https://www.cloudflare.com/terms/
+DPA: https://www.cloudflare.com/cloudflare-customer-dpa/
+Subencargados: https://www.cloudflare.com/gdpr/subprocessors/
+Conserva una copia fechada de los acuerdos aplicables al plan contratado, las ubicaciones, los subencargados y las garantías de transferencias. El alojamiento independiente no acredita por sí solo el cumplimiento de todas las obligaciones de la consulta.
+
+APPLE · DISPOSITIVOS Y COPIAS, SI UTILIZAS ICLOUD
+Condiciones: https://www.apple.com/legal/internet-services/icloud/es/terms.html
+Seguridad: https://support.apple.com/es-es/102651
+MLREHAB cifra las copias clínicas antes de descargarlas. La frase debe recuperarse por separado y sin depender del iPad. Mantén una copia fuera de la misma sincronización cuando dispongas del destino y compruébala antes de registrarla como realizada. Los PDF firmados que descargas para entregar al paciente no están cifrados: custódialos de forma apropiada.
+
+REGISTRO DEL RESPONSABLE
+Anota la cuenta contratante, el plan, los contratos y su fecha, los riesgos revisados, las medidas y el procedimiento de recuperación. Esta guía no acepta contratos ni envía comunicaciones en tu nombre. Puedes gestionar esta documentación directamente; contratar una asesoría no es un requisito automático para usar la aplicación.

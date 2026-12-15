@@ -1,5 +1,6 @@
 import { GlobalWorkerOptions, getDocument } from "pdfjs-dist";
 import { isClinicalMode } from "./data-mode.js";
+import { consentCatalog, consentSource } from "./practice-configuration.js";
 import {
   toBase64,
   hash,
@@ -14,10 +15,6 @@ GlobalWorkerOptions.workerSrc = new URL(
   "./pdf.worker.min.mjs",
   location.href,
 ).href;
-const clinicianProfile = Object.freeze({
-  name: FIXED_CLINICIAN_NAME,
-  registration: FIXED_CLINICIAN_REGISTRATION,
-});
 const el = (tag, text, className) => {
   const n = document.createElement(tag);
   if (text) n.textContent = text;
@@ -406,26 +403,17 @@ export function installConsentTools({
     const feedback = el("p", "Preparando el modelo…");
     dialog.append(feedback);
     try {
-      const [response, fontResponse] = await Promise.all([
-        fetch(new URL(entry.url, location.href), { cache: "no-store" }),
+      const [source, fontResponse] = await Promise.all([
+        consentSource(client, entry),
         fetch(new URL("./NotoSans-Regular.ttf", location.href), {
           cache: "no-store",
         }),
       ]);
-      if (!response.ok || !fontResponse.ok) throw new Error();
-      const [bytes, font] = await Promise.all([
-        response.arrayBuffer(),
-        fontResponse.arrayBuffer(),
-      ]);
+      if (!fontResponse.ok) throw new Error();
+      const font = await fontResponse.arrayBuffer();
       if (!current(e)) return;
-      ensure((await hash(new Uint8Array(bytes))) === entry.pdf_sha256);
-      if (!current(e)) return;
-      const { url, ...meta } = entry,
-        model = JSON.stringify({
-          format: "mlrehab-consent-model",
-          ...meta,
-          pdf_base64: toBase64(new Uint8Array(bytes)),
-        });
+      const model = source.model,
+        clinicianProfile = source.profile;
       readModel(model);
       feedback.textContent =
         entry.review_status === "reviewed"
@@ -660,16 +648,13 @@ export function installConsentTools({
     const feedback = el("p", "Cargando…");
     dialog.append(feedback);
     try {
-      const [patientResult, rows, response] = await Promise.all([
+      const [patientResult, rows, catalog] = await Promise.all([
         client.rpc("clinical_patient_get", { p_id: patientId }),
         rpc("clinical_consent_list"),
-        fetch(new URL("./consent-models.json", location.href), {
-          cache: "no-store",
-        }),
+        consentCatalog(client),
       ]);
       if (!current(e)) return;
-      if (patientResult.error || !response.ok) throw new Error();
-      const catalog = await response.json();
+      if (patientResult.error) throw new Error();
       if (!current(e)) return;
       const patient = patientResult.data;
       ensure(

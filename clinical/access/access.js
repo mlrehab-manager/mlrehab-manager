@@ -1,4 +1,8 @@
 import { setDataMode, modeText } from "./data-mode.js";
+import {
+  installPracticeConfiguration,
+  clearPracticeConfiguration,
+} from "./practice-configuration.js";
 import { installAppShell } from "./app-shell.js";
 import { installPatientTabs } from "./patient-tabs.js";
 import { installPatientTabPage } from "./patient-tab-page.js";
@@ -65,6 +69,7 @@ function reset() {
   clearSetup();
   clearReserve();
   clearBackupSecrets();
+  clearPracticeConfiguration();
   clearPatientData();
   clearAgendaData();
   clearCustomExerciseData();
@@ -211,6 +216,12 @@ if (location.origin !== ACCESS_ORIGIN || window.self !== window.top) {
     isAuthorized: () => active && !$("complete").hidden,
     message,
     hasPendingChanges: hasAnyChanges,
+  });
+  installPracticeConfiguration({
+    client,
+    run,
+    isAuthorized: () => active && !$("complete").hidden,
+    message,
   });
   patientTools = installPatientTools({
     client,

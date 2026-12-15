@@ -1202,6 +1202,38 @@
                   </a>
                 </p>
               </section>
+              <section id="practice-configuration" hidden>
+                <h3>Configuración privada de la consulta</h3>
+                <p>
+                  Instala una vez el archivo privado con tu perfil, modelos y
+                  documentos. Se guarda protegido por tu cuenta de MLREHAB. No
+                  es una copia de pacientes ni un archivo para subir al
+                  alojamiento público.
+                </p>
+                <button id="practice-load" type="button">
+                  Consultar configuración
+                </button>
+                <form id="practice-import">
+                  <fieldset id="practice-fields">
+                    <label for="practice-file"
+                      >Archivo de configuración de la consulta</label
+                    >
+                    <input
+                      id="practice-file"
+                      type="file"
+                      accept="application/json,.json"
+                      required
+                    />
+                    <button type="submit">
+                      Instalar configuración privada
+                    </button>
+                  </fieldset>
+                </form>
+                <button id="practice-export" type="button">
+                  Descargar configuración privada
+                </button>
+                <p id="practice-result" aria-live="polite"></p>
+              </section>
               <div id="reserve-options">
                 <h2>Recuperación de acceso</h2>
                 <p>

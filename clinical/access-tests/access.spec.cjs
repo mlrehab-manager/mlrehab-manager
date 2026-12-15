@@ -8,6 +8,7 @@ const factor = {
   status: "verified",
 };
 const secret = "SYNTHETICNOTASECRET";
+const remoteBuild = process.env.MLREHAB_PRIVATE_CONFIG_MODE === "remote";
 const reserveFactor = {
   id: "44444444-4444-4444-8444-444444444444",
   factor_type: "totp",
@@ -29,9 +30,17 @@ async function mockAuth(
     agendaMode = "ok",
     catalogMode = "ok",
     dataMode = "test",
+    practiceMode = "ready",
   } = {},
 ) {
   let backupCheck = null;
+  let configuration =
+    remoteBuild && practiceMode !== "empty"
+      ? await (
+          await import("../tests/configuration-fixture.mjs")
+        ).configurationFixture()
+      : null;
+  let configurationRevision = configuration ? 1 : null;
   const consentRows = [],
     consentModels = new Map();
   let verified = enrolled;
@@ -87,7 +96,52 @@ async function mockAuth(
     });
     let body;
     let status = 200;
-    if (path === "/rest/v1/rpc/clinical_consent_list") {
+    if (path === "/rest/v1/rpc/clinical_configuration_status") {
+      body = { ready: !!configuration, revision: configurationRevision };
+    } else if (path === "/rest/v1/rpc/clinical_configuration_save") {
+      if (practiceMode === "unavailable") {
+        status = 503;
+        body = { code: "503", message: "Synthetic refusal" };
+      } else {
+        const args = request.postDataJSON();
+        await (
+          await import("../records/practice-configuration.mjs")
+        ).readPracticeConfiguration(args.p_payload_json);
+        configuration = JSON.parse(args.p_payload_json);
+        configurationRevision = (configurationRevision ?? 0) + 1;
+        body = { ready: true, revision: configurationRevision };
+      }
+    } else if (path === "/rest/v1/rpc/clinical_configuration_get") {
+      const { p_part: part } = request.postDataJSON();
+      if (!configuration) {
+        status = 400;
+        body = { code: "22023", message: "Install configuration" };
+      } else {
+        let value;
+        if (part === "profile") value = configuration.profile;
+        else if (part === "catalog")
+          value = configuration.models.map((raw) => {
+            const { key, label, version, source, review_status, pdf_sha256 } =
+              JSON.parse(raw);
+            return { key, label, version, source, review_status, pdf_sha256 };
+          });
+        else if (part.startsWith("model:"))
+          value = configuration.models.find(
+            (raw) => JSON.parse(raw).key === part.slice(6),
+          );
+        else if (part.startsWith("document:"))
+          value = configuration.documents[part.slice(9)];
+        else if (part === "bundle") value = JSON.stringify(configuration);
+        else throw new Error("Unexpected configuration part");
+        body = {
+          revision:
+            practiceMode === "changed" && part.startsWith("model:")
+              ? configurationRevision + 1
+              : configurationRevision,
+          value,
+        };
+      }
+    } else if (path === "/rest/v1/rpc/clinical_consent_list") {
       const a = request.postDataJSON();
       body = consentRows
         .filter((c) => c.patient_id === a.p_patient_id)
@@ -3288,6 +3342,27 @@ test("browser patient port rejects other records and unrelated APIs and never tr
   await child.evaluate((other) => {
     for (const [id, name, args] of [
       ["probe-backup", "clinical_backup_export_test", {}],
+      [
+        "probe-config-save",
+        "clinical_configuration_save",
+        { p_expected_revision: null, p_payload_json: "{}" },
+      ],
+      ["probe-config-status", "clinical_configuration_status", {}],
+      [
+        "probe-config-bundle",
+        "clinical_configuration_get",
+        { p_part: "bundle" },
+      ],
+      [
+        "probe-config-doc",
+        "clinical_configuration_get",
+        { p_part: "document:patient-information.pdf" },
+      ],
+      [
+        "probe-config-extra",
+        "clinical_configuration_get",
+        { p_part: "profile", extra: "unexpected" },
+      ],
       ["probe-record", "clinical_patient_get", { p_id: other }],
       ...[
         "clinical_consent_list",
@@ -3317,7 +3392,7 @@ test("browser patient port rejects other records and unrelated APIs and never tr
           ).length,
       ),
     )
-    .toBe(6);
+    .toBe(11);
   const messages = await child.evaluate(() => window.testPatientMessages);
   const replies = messages.filter(
     (m) => m.type === "result" && m.id.startsWith("probe-"),
@@ -4235,4 +4310,149 @@ test("organize keeps completed treatment appointments read-only", async ({
   await expect(page.locator("#agenda-move-save")).toBeDisabled();
   await expect(page.locator("#agenda-action-cancel")).toBeDisabled();
   await expect(page.locator("#agenda-action-open")).toBeEnabled();
+});
+
+test.describe("independent practice configuration", () => {
+  test.skip(!remoteBuild, "Requires the public remote-configuration build");
+  async function file(page, value) {
+    await page.locator("#practice-file").setInputFiles({
+      name: "synthetic-configuration.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify(value)),
+    });
+    await page
+      .getByRole("button", {
+        name: "Instalar configuración privada",
+        exact: true,
+      })
+      .click();
+  }
+  test("MFA protects configuration, invalid imports never reach SQL, and valid installation/export/download preserve exact bytes", async ({
+    page,
+  }) => {
+    const calls = await mockAuth(page, { practiceMode: "empty" });
+    await login(page);
+    expect(calls.some((c) => c.path.includes("clinical_configuration"))).toBe(
+      false,
+    );
+    await expect(page.locator("#practice-configuration")).toBeHidden();
+    await page.locator("#code").fill("123456");
+    await page.locator("#verify button").click();
+    await expect(page.locator("#complete")).toBeVisible();
+    await navigate(page, "access");
+    await page.locator("#practice-load").click();
+    await expect(page.locator("#practice-result")).toContainText(
+      "Falta instalar",
+    );
+    await file(page, { format: "not-a-configuration" });
+    await expect(page.locator("#practice-result")).toContainText(
+      "No se ha podido confirmar",
+    );
+    expect(
+      calls.filter((c) => c.path.endsWith("/clinical_configuration_save")),
+    ).toHaveLength(0);
+    const config = await (
+      await import("../tests/configuration-fixture.mjs")
+    ).configurationFixture();
+    await file(page, config);
+    await expect(page.locator("#practice-result")).toContainText(
+      "6 modelos · Revisión 1",
+    );
+    await expect(page.locator("#practice-file")).toHaveValue("");
+    expect(
+      calls.filter((c) => c.path.endsWith("/clinical_configuration_save")),
+    ).toHaveLength(1);
+    const exported = page.waitForEvent("download");
+    await page.locator("#practice-export").click();
+    expect(
+      JSON.parse(await readFile(await (await exported).path(), "utf8")),
+    ).toEqual(config);
+    const downloaded = page.waitForEvent("download");
+    await page
+      .locator('[data-private-document="patient-information.pdf"]')
+      .click();
+    const bytes = await readFile(await (await downloaded).path());
+    expect(
+      bytes.equals(
+        Buffer.from(config.documents["patient-information.pdf"].body, "base64"),
+      ),
+    ).toBe(true);
+    expect(
+      calls.filter((c) =>
+        /clinical_(patient|session|consent)_(create|save|sign)/.test(c.path),
+      ),
+    ).toHaveLength(0);
+  });
+  test("a server refusal retains the selected file and never claims installation", async ({
+    page,
+  }) => {
+    await mockAuth(page, { practiceMode: "unavailable" });
+    await authorized(page);
+    await navigate(page, "access");
+    const config = await (
+      await import("../tests/configuration-fixture.mjs")
+    ).configurationFixture();
+    await file(page, config);
+    await expect(page.locator("#practice-result")).toContainText(
+      "No se ha podido confirmar",
+    );
+    await expect(page.locator("#practice-file")).not.toHaveValue("");
+    await expect(page.locator("#practice-fields")).toBeEnabled();
+  });
+  test("a changed configuration cannot combine a stale catalog with another model/profile revision", async ({
+    page,
+  }) => {
+    const calls = await mockAuth(page, { practiceMode: "changed" });
+    await authorized(page);
+    const child = await openPatient(page);
+    await child.locator("#patient-consents").click();
+    await child
+      .getByRole("button", { name: "Antropometría", exact: true })
+      .click();
+    await expect(
+      child.getByText(
+        "No se pudo cargar el modelo original. Vuelve a intentarlo; no se ha firmado ni archivado nada.",
+        { exact: true },
+      ),
+    ).toBeVisible();
+    expect(
+      calls.filter((c) => c.path.endsWith("/clinical_consent_sign")),
+    ).toHaveLength(0);
+  });
+  test("logout clears configuration import and prevents a late server response from repopulating the page", async ({
+    page,
+  }) => {
+    await mockAuth(page, { practiceMode: "empty" });
+    let release;
+    const gate = new Promise((resolve) => {
+      release = resolve;
+    });
+    await page.route(
+      "**/rest/v1/rpc/clinical_configuration_save",
+      async (route) => {
+        await gate;
+        try {
+          await route.fulfill({
+            contentType: "application/json",
+            body: JSON.stringify({ ready: true, revision: 1 }),
+          });
+        } catch {}
+      },
+    );
+    await authorized(page);
+    await navigate(page, "access");
+    const config = await (
+      await import("../tests/configuration-fixture.mjs")
+    ).configurationFixture();
+    const saving = page.waitForRequest(
+      "**/rest/v1/rpc/clinical_configuration_save",
+    );
+    await file(page, config);
+    await saving;
+    await page.locator("#logout").click();
+    release();
+    await expect(page.locator("#complete")).toBeHidden();
+    await expect(page.locator("#practice-file")).toHaveValue("");
+    await expect(page.locator("#practice-result")).toHaveText("");
+  });
 });

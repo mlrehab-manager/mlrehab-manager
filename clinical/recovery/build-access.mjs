@@ -4,29 +4,36 @@ import { spawnSync } from "node:child_process";
 import { dirname, resolve, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { CONSENT_ASSET_NAMES } from "../records/consent-layouts.mjs";
+import { PUBLIC_ASSET_NAMES } from "../records/public-assets.mjs";
 export async function buildRecoveryAccess(builder, output, env = process.env) {
   const approved = "https://wtlwhokxgskktjcqqtzn.supabase.co";
   if (env.MLREHAB_SUPABASE_URL !== approved)
     throw new Error("El acceso de recuperación requiere el destino aprobado");
   builder = resolve(builder);
   output = resolve(output);
-  const sourceOutput = resolve(dirname(builder), "../access-dist");
+  const remote = env.MLREHAB_PRIVATE_CONFIG_MODE === "remote";
+  const sourceOutput = resolve(
+    dirname(builder),
+    remote ? "../standalone-dist" : "../access-dist",
+  );
   if (output === sourceOutput)
     throw new Error(
       "El acceso habitual y el recuperado deben compilarse por separado",
     );
-  const files = [
-      "index.html",
-      "access.js",
-      "access.css",
-      "_headers",
-      "private.webmanifest",
-      "app-icon.png",
-      "backup-guide.txt",
-      "storage-guide.txt",
-      "privacy-kit.txt",
-      ...CONSENT_ASSET_NAMES,
-    ],
+  const files = remote
+      ? PUBLIC_ASSET_NAMES
+      : [
+          "index.html",
+          "access.js",
+          "access.css",
+          "_headers",
+          "private.webmanifest",
+          "app-icon.png",
+          "backup-guide.txt",
+          "storage-guide.txt",
+          "privacy-kit.txt",
+          ...CONSENT_ASSET_NAMES,
+        ],
     original = new Map();
   for (const name of files) {
     try {

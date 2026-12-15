@@ -15,6 +15,16 @@ const denied = () => ({ data: null, error: { code: "42501" } });
 
 function allowed(record, name, args) {
   if (name === "clinical_access_check") return args == null;
+  if (name === "clinical_configuration_get")
+    return (
+      args &&
+      Object.keys(args).length === 1 &&
+      (args.p_part === "profile" ||
+        args.p_part === "catalog" ||
+        /^model:(antropometria|manipulacion|acupuntura|puncion-seca|electroterapia|electrolisis)$/.test(
+          args.p_part,
+        ))
+    );
   if (
     [
       "clinical_consent_list",
