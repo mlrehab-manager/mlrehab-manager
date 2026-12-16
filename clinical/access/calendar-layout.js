@@ -15,6 +15,8 @@ export function fitCalendar() {
     const calendar = $("agenda-week"),
       table = $("agenda-calendar");
     if (!table) return;
+    const rowCount = table.tBodies[0]?.rows.length;
+    if (!rowCount) return;
     const height = window.visualViewport?.height ?? window.innerHeight;
     const top = calendar.getBoundingClientRect().top + window.scrollY;
     const navigation = document.querySelector(".app-navigation");
@@ -24,14 +26,15 @@ export function fitCalendar() {
         : 0;
     const header = table.tHead.getBoundingClientRect().height || 36;
     const row = Math.max(
-      44,
-      Math.floor((height - top - bottom - 12 - header) / 11),
+      36,
+      Math.floor((height - top - bottom - 12 - header) / rowCount),
     );
+    calendar.dataset.compact = String(row < 44);
     calendar.style.setProperty("--agenda-row-height", `${row}px`);
     calendar.style.setProperty("--agenda-header-height", `${header}px`);
     calendar.style.setProperty(
       "--agenda-fit-height",
-      `${header + row * 11 + 2}px`,
+      `${header + row * rowCount + 2}px`,
     );
   });
 }

@@ -1489,6 +1489,19 @@ body.is-appointment-tab #agenda-organize {
   font-size: 0.875rem;
   line-height: 1.2;
 }
+#agenda-week[data-compact="true"] .agenda-event {
+  padding: 1px 4px;
+}
+#agenda-week[data-compact="true"] .agenda-event > strong {
+  font-size: 0.8125rem;
+  line-height: 1.1;
+}
+#agenda-week[data-compact="true"] .agenda-event .agenda-event-meta,
+#agenda-week[data-compact="true"] .agenda-event small,
+#agenda-week[data-compact="true"] .agenda-event span {
+  font-size: 0.75rem;
+  line-height: 1.1;
+}
 #agenda-week td:has(.agenda-event) .agenda-slot-add {
   min-height: 0;
 }

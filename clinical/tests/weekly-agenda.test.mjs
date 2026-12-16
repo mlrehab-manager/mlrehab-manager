@@ -133,7 +133,7 @@ test("weekly clinical mode returns clinical patients, preserves the invoker boun
   }
 });
 test("grid slots exclude 14:00 and use interval overlap, keeping cancelled/off-grid records distinguishable", () => {
-  assert.deepEqual(HOURS, [8, 9, 10, 11, 12, 13, 15, 16, 17, 18, 19]);
+  assert.deepEqual(HOURS, [8, 9, 10, 11, 12, 13, 15, 16, 17, 18, 19, 20]);
   assert.equal(mondayOf("2026-11-22"), "2026-11-16");
   const row = {
     id: "synthetic",
