@@ -2233,6 +2233,60 @@ async function createClinicalPatient(page, birth = "1990-01-02", contact = {}) {
   return openPatient(page, false, birth);
 }
 
+test("patient birth date and phone stay separate on intake and editing at iPad widths", async ({
+  page,
+}, testInfo) => {
+  await mockAuth(page, { dataMode: "clinical" });
+  await authorized(page);
+  page = await navigate(page, "patients");
+  await page.locator("#patient-new").click();
+  const viewports = [
+    { width: 820, height: 1180 },
+    { width: 1024, height: 768 },
+    { width: 1180, height: 820 },
+    { width: 768, height: 1024 },
+  ];
+  async function checkLayout(prefix) {
+    for (const viewport of viewports) {
+      await page.setViewportSize(viewport);
+      const birth = page.locator(`#${prefix}birth_date`),
+        phone = page.locator(`#${prefix}phone`);
+      await birth.fill("1990-12-31");
+      await phone.fill("600000000");
+      await birth.scrollIntoViewIfNeeded();
+      const layout = await birth.evaluate((input, phoneId) => {
+        const rect = input.getBoundingClientRect(),
+          field = input.parentElement.getBoundingClientRect(),
+          adjacent = document.getElementById(phoneId).getBoundingClientRect();
+        return {
+          inside: rect.left >= field.left - 1 && rect.right <= field.right + 1,
+          separate:
+            rect.right <= adjacent.left ||
+            rect.bottom <= adjacent.top ||
+            adjacent.right <= rect.left ||
+            adjacent.bottom <= rect.top,
+          pageFits: document.documentElement.scrollWidth <= innerWidth,
+        };
+      }, `${prefix}phone`);
+      expect(layout).toEqual({ inside: true, separate: true, pageFits: true });
+      await expect(birth).toHaveValue("1990-12-31");
+      await expect(phone).toHaveValue("600000000");
+    }
+  }
+  await checkLayout("patient-create-");
+  await page.locator("#patient-create-given_name").fill("Persona");
+  await page.locator("#patient-create-family_name").fill("Sintética");
+  await page.locator("#patient-create-identity").screenshot({
+    path: testInfo.outputPath("patient-intake-date-phone.png"),
+  });
+  await page.locator("#patient-create-form button[type=submit]").click();
+  await expect(page.locator("#patient-create-form")).toBeHidden();
+  page = await openPatient(page, false, "1990-12-31");
+  await expect(page.locator("#patient-birth_date")).toHaveValue("1990-12-31");
+  await expect(page.locator("#patient-phone")).toHaveValue("600000000");
+  await checkLayout("patient-");
+});
+
 test("patient contact fields save on creation and remain after editing in a new tab", async ({
   page,
 }, testInfo) => {
