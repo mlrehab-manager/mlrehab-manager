@@ -466,7 +466,7 @@
             >
               <h2 id="agenda-title">Agenda semanal y sesiones ficticias</h2>
               <p>
-                Horario de la clínica: Europe/Madrid. Solo puedes citar a los
+                Horario de la clínica: Carcaixent. Solo puedes citar a los
                 pacientes ficticios activos de esta base privada. Toca una cita
                 para abrir su tratamiento en una pestaña nueva.
               </p>
@@ -559,6 +559,24 @@
                     <legend>Cita ficticia</legend>
                     <fieldset id="appointment-patient-lock">
                       <legend>Paciente</legend>
+                      <div id="appointment-patient-search-field" class="field">
+                        <label for="appointment-patient-search"
+                          >Buscar paciente por nombre</label
+                        ><input
+                          id="appointment-patient-search"
+                          type="search"
+                          placeholder="Nombre o apellidos"
+                          maxlength="120"
+                          autocomplete="off"
+                          spellcheck="false"
+                          aria-controls="appointment-patient"
+                          aria-describedby="appointment-patient-results"
+                        />
+                        <p
+                          id="appointment-patient-results"
+                          aria-live="polite"
+                        ></p>
+                      </div>
                       <label for="appointment-patient">Paciente ficticio</label
                       ><select id="appointment-patient" required></select>
                     </fieldset>
@@ -756,7 +774,7 @@
                           autocomplete="off"
                         />
                       </div>
-                      <div class="field">
+                      <div class="field field-full">
                         <label for="patient-create-birth_date"
                           >Fecha de nacimiento ficticia (opcional)</label
                         ><input
@@ -879,7 +897,7 @@
                         autocomplete="off"
                       />
                     </div>
-                    <div class="field">
+                    <div class="field field-full">
                       <label for="patient-birth_date"
                         >Fecha de nacimiento ficticia (opcional)</label
                       ><input

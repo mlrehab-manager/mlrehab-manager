@@ -21,6 +21,16 @@ import {
 } from "./exercise-picker.js";
 const $ = (id) => document.getElementById(id);
 const APPOINTMENT_MINUTES = 60;
+const normalizedName = (value) =>
+  value
+    .trim()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLocaleLowerCase("es");
+function clearPatientSearch() {
+  $("appointment-patient-search").value = "";
+  $("appointment-patient-results").textContent = "";
+}
 const savedMinutes = (row) =>
   Math.round((Date.parse(row.ends_at) - Date.parse(row.starts_at)) / 60000);
 const sessionFields = ["evolution", "passive", "exercise"];
@@ -76,6 +86,7 @@ export function clearAgendaData() {
   $("agenda-editor-title").textContent = "";
   $("session-state").textContent = "";
   $("appointment-patient").replaceChildren();
+  clearPatientSearch();
   $("appointment-start").value = "";
   $("appointment-minutes").value = String(APPOINTMENT_MINUTES);
   $("appointment-status").value = "scheduled";
@@ -145,6 +156,7 @@ export function installAgendaTools({
       !!appointment &&
       (appointment.status === "completed" || appointment.patient_archived);
     $("appointment-patient-lock").disabled = !!appointment;
+    $("appointment-patient-search-field").hidden = !!appointment;
     $("session-fields").disabled =
       !appointment ||
       appointment.status === "cancelled" ||
@@ -187,7 +199,10 @@ export function installAgendaTools({
   repaintCalendar = () => renderWeek($("agenda-date").value || clinicToday());
   function renderPatients() {
     const previous = $("appointment-patient").value,
-      options = [...patients];
+      query = appointment
+        ? ""
+        : normalizedName($("appointment-patient-search").value),
+      options = patients.filter((p) => normalizedName(p.name).includes(query));
     if (appointment && !options.some((p) => p.id === appointment.patient_id))
       options.push({
         id: appointment.patient_id,
@@ -205,7 +220,13 @@ export function installAgendaTools({
     }
     if (options.some((p) => p.id === previous))
       $("appointment-patient").value = previous;
+    $("appointment-patient-results").textContent = !query
+      ? ""
+      : options.length
+        ? `${options.length} ${options.length === 1 ? "paciente encontrado" : "pacientes encontrados"}. Selecciona el paciente para confirmar.`
+        : "No se han encontrado pacientes con ese nombre.";
   }
+  $("appointment-patient-search").addEventListener("input", renderPatients);
   function renderStoredWeek(day) {
     renderWeek(day);
     renderPatients();
@@ -258,7 +279,7 @@ export function installAgendaTools({
       appointments = data.appointments;
       $("agenda-date").value = day;
       $("agenda-loaded-day").textContent =
-        `${shortDate(monday)} al ${shortDate(dayShift(monday, 4))} · Madrid`;
+        `${shortDate(monday)} al ${shortDate(dayShift(monday, 4))} · Carcaixent`;
       renderStoredWeek(day);
       committed = true;
       return true;
@@ -274,6 +295,7 @@ export function installAgendaTools({
   function resetEditor() {
     appointment = session = appointmentBaseline = sessionBaseline = null;
     newMode = false;
+    clearPatientSearch();
     $("agenda-editor").hidden = true;
     $("session-form").hidden = true;
     sessionFields.forEach((f) => ($(`session-${f}`).value = ""));
@@ -317,6 +339,7 @@ export function installAgendaTools({
     $("appointment-visit-type").value = type;
     appointment = row;
     newMode = false;
+    clearPatientSearch();
     renderPatients();
     $("appointment-patient").value = row.patient_id;
     $("appointment-start").value = localInput(row.starts_at);
@@ -528,7 +551,7 @@ export function installAgendaTools({
         !$("agenda-panel").hidden
       ) {
         $("agenda-editor").scrollIntoView({ block: "start" });
-        $("appointment-patient").focus({ preventScroll: true });
+        $("appointment-patient-search").focus({ preventScroll: true });
       }
     });
   }

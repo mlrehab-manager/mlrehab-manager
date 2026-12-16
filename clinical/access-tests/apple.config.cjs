@@ -4,7 +4,7 @@ const base = require("./playwright.config.cjs");
 // WebKit checks complement the full suite. Real iPad/macOS acceptance remains separate.
 module.exports = defineConfig({
   ...base,
-  grep: /(database snapshot downloads encrypted|private agenda books|weekly calendar has|the entire compact week fits|visit colours|browser patient tab keeps the directory|browser patient tabs all clear|calendar browser tab|consent document|consent drafts|consent uncertain)/,
+  grep: /(database snapshot downloads encrypted|private agenda books|weekly calendar has|agenda patient search|patient birth date|the entire compact week fits|visit colours|browser patient tab keeps the directory|browser patient tabs all clear|calendar browser tab|consent document|consent drafts|consent uncertain)/,
   use: { ...base.use, browserName: "webkit", launchOptions: {} },
   projects: [
     {

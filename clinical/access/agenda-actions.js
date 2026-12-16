@@ -16,7 +16,7 @@ export function installAgendaActions({
   dialog.setAttribute("aria-labelledby", "agenda-action-title");
   dialog.innerHTML = `<h2 id="agenda-action-title">Organizar cita</h2>
     <p id="agenda-action-summary"></p><p id="agenda-action-error" role="alert"></p>
-    <form id="agenda-move-form"><label for="agenda-move-start">Nueva fecha y hora · Madrid</label>
+    <form id="agenda-move-form"><label for="agenda-move-start">Nueva fecha y hora · Carcaixent</label>
       <input id="agenda-move-start" type="datetime-local" min="2020-01-01T00:00" max="2100-12-31T23:59" step="60" required>
       <p>La cita ocupará 60 minutos. Se mantienen el paciente y el tipo de visita.</p>
       <button id="agenda-move-save" type="submit" class="primary">Guardar nueva hora</button>
