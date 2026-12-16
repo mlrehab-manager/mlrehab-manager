@@ -2689,16 +2689,16 @@ test("weekly calendar has five weekdays, omits 14:00 and directly books the tapp
         nodes.map((node) => node.getAttribute("aria-label").split(" ")[0]),
       ),
   ).toEqual(["lunes", "martes", "miércoles", "jueves", "viernes"]);
-  await expect(page.locator("#agenda-calendar tbody tr")).toHaveCount(11);
+  await expect(page.locator("#agenda-calendar tbody tr")).toHaveCount(12);
   await expect(page.locator('#agenda-calendar [data-hour="14"]')).toHaveCount(
     0,
   );
   const slot = page.locator(
-    '[data-slot-date="2026-11-18"][data-slot-hour="11"]',
+    '[data-slot-date="2026-11-18"][data-slot-hour="20"]',
   );
   await slot.click();
   await expect(page.locator("#appointment-start")).toHaveValue(
-    "2026-11-18T11:00",
+    "2026-11-18T20:00",
   );
   await expect(page.locator("#appointment-patient")).toHaveValue("");
   await page.locator("#appointment-form button").click();
@@ -2712,11 +2712,12 @@ test("weekly calendar has five weekdays, omits 14:00 and directly books the tapp
     calls.find((c) => c.path.endsWith("/clinical_appointment_save_typed"))
       .postBody,
   );
-  expect(saved.p_start_local).toBe("2026-11-18T11:00");
+  expect(saved.p_start_local).toBe("2026-11-18T20:00");
+  expect(saved.p_minutes).toBe(60);
   const cell = page.locator(
-    '#agenda-calendar td[data-date="2026-11-18"][data-hour="11"]',
+    '#agenda-calendar td[data-date="2026-11-18"][data-hour="20"]',
   );
-  await expect(cell.locator(".agenda-event")).toContainText("11:00–12:00");
+  await expect(cell.locator(".agenda-event")).toContainText("20:00–21:00");
   await expect(cell.locator(".agenda-slot-add")).toHaveCount(0);
   const child = await openAgendaTab(page, cell.locator(".agenda-event"));
   await expect(child.locator("#session-form")).toBeVisible();
@@ -3007,7 +3008,7 @@ test("the entire compact week fits iPad portrait and landscape without vertical 
           ),
       )
       .toBe(true);
-    const last = page.locator('#agenda-calendar tr[data-hour="19"]');
+    const last = page.locator('#agenda-calendar tr[data-hour="20"]');
     expect(
       (await last.boundingBox()).y + (await last.boundingBox()).height,
     ).toBeLessThanOrEqual(size.height + 1);
@@ -3019,13 +3020,14 @@ test("the entire compact week fits iPad portrait and landscape without vertical 
 
 test("visit colours follow the stored type and survive reopening and a fresh login", async ({
   page,
-}) => {
+}, testInfo) => {
   const calls = await authorizeAgenda(page);
+  await page.setViewportSize({ width: 1024, height: 700 });
   const colours = [];
   for (const [hour, type, label] of [
     [8, "first_visit", "Primera visita"],
     [9, "follow_up", "Seguimiento"],
-    [10, "gym", "Gimnasio"],
+    [20, "gym", "Gimnasio"],
   ]) {
     await page
       .locator(`[data-slot-date="2026-11-18"][data-slot-hour="${hour}"]`)
@@ -3051,7 +3053,7 @@ test("visit colours follow the stored type and survive reopening and a fresh log
     await expect
       .poll(() =>
         page
-          .locator('#agenda-calendar tr[data-hour="19"]')
+          .locator('#agenda-calendar tr[data-hour="20"]')
           .evaluate(
             (el) => el.getBoundingClientRect().bottom <= innerHeight + 1,
           ),
@@ -3059,6 +3061,7 @@ test("visit colours follow the stored type and survive reopening and a fresh log
       .toBe(true);
   }
   expect(new Set(colours).size).toBe(3);
+  await page.screenshot({ path: testInfo.outputPath("agenda-until-21.png") });
   expect(
     calls
       .filter((c) => c.path.endsWith("/clinical_appointment_save_typed"))

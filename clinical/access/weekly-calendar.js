@@ -31,7 +31,7 @@ function chooseAppointment(entries, onAppointment) {
     $("agenda-group-list").replaceChildren();
   $("agenda-group-picker").showModal();
 }
-export const HOURS = Array.from({ length: 12 }, (_, i) => i + 8).filter(
+export const HOURS = Array.from({ length: 13 }, (_, i) => i + 8).filter(
   (hour) => hour !== 14,
 );
 export function dayShift(day, amount) {
