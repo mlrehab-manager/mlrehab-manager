@@ -32,6 +32,7 @@ async function mockAuth(
     dataMode = "test",
     practiceMode = "ready",
     storedAppointments = [],
+    storedPatients = backupFixture.patients,
   } = {},
 ) {
   let backupCheck = null;
@@ -50,7 +51,7 @@ async function mockAuth(
   let loggedOut = false;
   let accessCalls = 0;
   const patients = structuredClone(
-    dataMode === "clinical" ? [] : backupFixture.patients,
+    dataMode === "clinical" ? [] : storedPatients,
   ).map((p) => ({
     id: p.id,
     revision: p.revision,
@@ -2679,6 +2680,9 @@ test("weekly calendar has five weekdays, omits 14:00 and directly books the tapp
   page,
 }) => {
   const calls = await authorizeAgenda(page);
+  await expect(page.locator("#agenda-loaded-day")).toHaveText(
+    "16/11/2026 al 20/11/2026 · Carcaixent",
+  );
   await expect(
     page.locator("#agenda-calendar thead th[data-date]"),
   ).toHaveCount(5);
@@ -2733,6 +2737,84 @@ test("weekly calendar has five weekdays, omits 14:00 and directly books the tapp
   expect(calls.some((c) => c.path.endsWith("/clinical_agenda_list_test"))).toBe(
     false,
   );
+});
+
+test("agenda patient search filters names locally and books the explicitly selected patient", async ({
+  page,
+}, testInfo) => {
+  const template = backupFixture.patients.find((p) => !p.archived_at);
+  const added = ["María García", "Ana García", "Carlos Soler"].map(
+    (name, index) => ({
+      ...template,
+      id: `88888888-8888-4888-8888-${String(index + 1).padStart(12, "0")}`,
+      payload_json: JSON.stringify({
+        ...JSON.parse(template.payload_json),
+        name: `FICTICIO · ${name}`,
+      }),
+    }),
+  );
+  const calls = await authorizeAgenda(page, {
+    storedPatients: [...backupFixture.patients, ...added],
+  });
+  await page
+    .locator('[data-slot-date="2026-11-18"][data-slot-hour="20"]')
+    .click();
+  const search = page.getByLabel("Buscar paciente por nombre"),
+    select = page.locator("#appointment-patient"),
+    options = select.locator("option");
+  await expect(search).toBeFocused();
+  await expect(options).toHaveCount(5);
+  await expect(select).not.toContainText("archivado");
+  const requestsBeforeSearch = calls.length;
+  await search.fill("  GARCIA  ");
+  await expect(options).toHaveText([
+    "Selecciona un paciente",
+    "FICTICIO · María García",
+    "FICTICIO · Ana García",
+  ]);
+  await expect(select).toHaveValue("");
+  await select.selectOption(added[0].id);
+  await search.fill("Sin coincidencias");
+  await expect(options).toHaveCount(1);
+  await expect(select).toHaveValue("");
+  await expect(page.locator("#appointment-patient-results")).toContainText(
+    "No se han encontrado pacientes",
+  );
+  await page.locator("#appointment-form button").click();
+  expect(calls.length).toBe(requestsBeforeSearch);
+  await search.fill("");
+  await expect(options).toHaveCount(5);
+  await expect(select).toHaveValue("");
+  await search.fill("mArIa");
+  await expect(options).toHaveCount(2);
+  await select.selectOption(added[0].id);
+  await page.locator("#agenda-editor").screenshot({
+    path: testInfo.outputPath("agenda-patient-search.png"),
+  });
+  await page.locator("#appointment-form button").click();
+  await expect(page.locator("#status")).toContainText("Cita ficticia guardada");
+  const saved = JSON.parse(
+    calls.find((c) => c.path.endsWith("/clinical_appointment_save_typed"))
+      .postBody,
+  );
+  expect(saved.p_patient_id).toBe(added[0].id);
+  expect(saved.p_start_local).toBe("2026-11-18T20:00");
+  expect(saved.p_minutes).toBe(60);
+  await expect(page.locator("#appointment-patient-search-field")).toBeHidden();
+  const child = await openAgendaTab(page);
+  await expect(child.locator("#appointment-patient")).toHaveValue(added[0].id);
+  await expect(child.locator("#appointment-patient")).toBeDisabled();
+  await expect(child.locator("#appointment-patient-search-field")).toBeHidden();
+  await returnPatientToDirectory(child, "#agenda-close");
+  await page
+    .locator('[data-slot-date="2026-11-19"][data-slot-hour="20"]')
+    .click();
+  await expect(search).toHaveValue("");
+  await expect(options).toHaveCount(5);
+  await search.fill("Carlos");
+  await page.locator("#logout").click();
+  await expect(search).toHaveValue("");
+  await expect(options).toHaveCount(0);
 });
 
 test("stored long and half-hour appointments occupy every overlapping slot and cancellation frees them", async ({
