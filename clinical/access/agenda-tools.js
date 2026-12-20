@@ -1,6 +1,7 @@
 import { installCalendarLayout, fitCalendar } from "./calendar-layout.js";
 import { visitType } from "../records/visit-types.mjs";
 import { installAgendaActions } from "./agenda-actions.js";
+import { installPaymentTools } from "./payment-tools.js";
 import {
   HOURS,
   dayShift,
@@ -46,6 +47,7 @@ let appointment = null,
   newMode = false;
 let repaintCalendar = () => {};
 let agendaActions;
+let paymentTools;
 const appointmentValues = () => ({
   patient_id: $("appointment-patient").value,
   start: $("appointment-start").value,
@@ -62,13 +64,15 @@ const appointmentDirty = () =>
   changed(appointmentValues(), appointmentBaseline);
 const sessionDirty = () =>
   !$("session-form").hidden && changed(sessionValues(), sessionBaseline);
-export const hasAgendaChanges = () => appointmentDirty() || sessionDirty();
+export const hasAgendaChanges = () =>
+  appointmentDirty() || sessionDirty() || Boolean(paymentTools?.hasChanges());
 const confirmDiscard = () =>
   !hasAgendaChanges() ||
   window.confirm(
     "Hay cambios sin guardar en la cita o sesión ficticia. ¿Quieres descartarlos?",
   );
 export function clearAgendaData() {
+  paymentTools?.clear();
   agendaActions?.clear();
   appointment = session = appointmentBaseline = sessionBaseline = null;
   patients = [];
@@ -118,6 +122,7 @@ export function installAgendaTools({
   onFinish,
 }) {
   installCalendarLayout();
+  paymentTools = installPaymentTools({ client, run, isAuthorized, message });
   $("agenda-date").value = clinicToday();
   installExercisePicker({
     isEditable: () =>
@@ -162,8 +167,10 @@ export function installAgendaTools({
       appointment.status === "cancelled" ||
       appointment.patient_archived;
     refreshExercisePicker();
+    paymentTools.restore();
   }
   function lockEditors() {
+    paymentTools.lock();
     $("appointment-fields").disabled = true;
     $("session-fields").disabled = true;
   }
@@ -293,6 +300,7 @@ export function installAgendaTools({
     }
   }
   function resetEditor() {
+    paymentTools.clear();
     appointment = session = appointmentBaseline = sessionBaseline = null;
     newMode = false;
     clearPatientSearch();
@@ -384,6 +392,8 @@ export function installAgendaTools({
         throw new Error();
       clearExercisePicker();
       fillAppointment(row);
+      await paymentTools.load(row, isCurrent);
+      if (!isCurrent()) return;
       session = data;
       sessionFields.forEach((f) => ($(`session-${f}`).value = data?.[f] ?? ""));
       sessionBaseline = sessionValues();
@@ -562,6 +572,12 @@ export function installAgendaTools({
   });
   async function saveAppointment(isCurrent, preserveSessionDraft = false) {
     if (!isAuthorized() || (!newMode && !appointment)) return;
+    if (paymentTools.hasChanges() && !preserveSessionDraft) {
+      message(
+        "Guarda el cobro antes de modificar la cita, o usa Guardar y cerrar pestaña.",
+      );
+      return;
+    }
     if (sessionDirty() && !preserveSessionDraft) {
       message(
         "Guarda o descarta el borrador de sesión antes de cambiar la cita.",
@@ -612,6 +628,8 @@ export function installAgendaTools({
         patient_archived: false,
         session_id: null,
       });
+      await paymentTools.load(appointment, isCurrent);
+      if (!isCurrent()) return;
       if (!preserveSessionDraft) {
         session = null;
         sessionFields.forEach((f) => ($(`session-${f}`).value = ""));
@@ -719,6 +737,11 @@ export function installAgendaTools({
   );
   async function saveAndFinish(isCurrent) {
     if (!isAuthorized() || !appointment) return false;
+    if (
+      paymentTools.hasChanges() &&
+      (!(await paymentTools.save(isCurrent)) || !isCurrent())
+    )
+      return false;
     if (appointmentDirty()) {
       if (!$("appointment-form").reportValidity()) return false;
       if (sessionDirty() && $("appointment-status").value === "cancelled") {

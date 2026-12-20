@@ -1,6 +1,8 @@
 // Administrative, synthetic-only restoration. No endpoint or execution against a URL.
 import { validateSnapshot, snapshotDigest } from "../backups/snapshot.mjs";
 import { MODEL_COLUMNS, CONSENT_COLUMNS } from "../records/consents.mjs";
+import { BILLING_COLLECTIONS } from "../records/billing.mjs";
+const textPayloadTables = ["consents", "consent_models", "invoices"];
 const protectedProject = "jrrnvjrwrphmconrkayc";
 const ref = (value) => {
   if (
@@ -127,11 +129,13 @@ const collections = [
     "id",
   ],
   ["consents", "consents", CONSENT_COLUMNS, "id"],
+  ...BILLING_COLLECTIONS,
 ];
 const activeCollections = (s) =>
   collections.filter(
     ([name]) =>
-      s.version >= 7 || !["consent_models", "consents"].includes(name),
+      (s.version >= 7 || !["consent_models", "consents"].includes(name)) &&
+      (s.version >= 8 || !BILLING_COLLECTIONS.some(([n]) => n === name)),
   );
 export function destinationGuard(project) {
   ref(project);
@@ -163,8 +167,7 @@ export function snapshotQuery(snapshot) {
         .filter((f) => f !== "visit_type")
         .flatMap((f) => [
           literal(f),
-          f === "payload_json" &&
-          !["consents", "consent_models"].includes(table)
+          f === "payload_json" && !textPayloadTables.includes(table)
             ? "payload::text"
             : f === "id" && table === "audit_events"
               ? "id::text"
@@ -193,9 +196,9 @@ export async function recoveryDataSql(
     throw new Error(
       "La restauración clínica requiere una decisión administrativa explícita",
     );
-  if (![4, 5, 6, 7].includes(snapshot.version))
+  if (![4, 5, 6, 7, 8].includes(snapshot.version))
     throw new Error(
-      "Este procedimiento de servicio requiere una copia versión 4, 5, 6 o 7",
+      "Este procedimiento de servicio requiere una copia versión 4, 5, 6, 7 u 8",
     );
   const hash = await snapshotDigest(snapshot),
     expected = JSON.stringify(snapshot),
@@ -210,11 +213,14 @@ export async function recoveryDataSql(
     `insert into clinical_private.authorized_clinicians(user_id,enabled,data_mode) values(${identity},false,${literal(snapshot.data_mode === "clinical" ? "suspended" : "test")});`,
   ];
   for (const [name, table, fields] of activeCollections(snapshot))
-    for (const row of snapshot[name]) {
+    for (const row of table === "invoices"
+      ? [...snapshot[name]].sort(
+          (a, b) => (a.kind === "credit") - (b.kind === "credit"),
+        )
+      : snapshot[name]) {
       const columns = fields
           .map((f) =>
-            f === "payload_json" &&
-            !["consents", "consent_models"].includes(table)
+            f === "payload_json" && !textPayloadTables.includes(table)
               ? "payload"
               : f,
           )
@@ -225,8 +231,7 @@ export async function recoveryDataSql(
               literal(
                 f === "visit_type" ? (row[f] ?? "unclassified") : row[f],
               ) +
-              (f === "payload_json" &&
-              !["consents", "consent_models"].includes(table)
+              (f === "payload_json" && !textPayloadTables.includes(table)
                 ? "::jsonb"
                 : ""),
           )

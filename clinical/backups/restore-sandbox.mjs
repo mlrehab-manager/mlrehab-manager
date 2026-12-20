@@ -3,6 +3,7 @@ import { PGlite } from "@electric-sql/pglite";
 import { decryptBackup } from "./crypto.mjs";
 import { validateSnapshot, snapshotDigest } from "./snapshot.mjs";
 import { MODEL_COLUMNS, CONSENT_COLUMNS } from "../records/consents.mjs";
+import { BILLING_COLLECTIONS } from "../records/billing.mjs";
 export async function restoreEncryptedToSandbox(encrypted, password) {
   const source = validateSnapshot(await decryptBackup(encrypted, password)),
     db = new PGlite();
@@ -103,7 +104,7 @@ export async function restoreEncryptedToSandbox(encrypted, password) {
           [v.exercise_id, v.revision, v.payload_json, v.created_at],
         );
     }
-    if (source.version === 7) {
+    if (source.version >= 7) {
       await db.exec(`create table consent_models(id text not null,clinician_id uuid not null,payload_json text not null,created_at timestamptz not null,primary key(clinician_id,id));
       create table consents(id uuid primary key,clinician_id uuid not null,patient_id uuid references patients(id),model_id text not null,data_mode text not null,payload_json text not null,content_sha256 text not null,signed_at timestamptz not null,revision integer not null,revoked_at timestamptz,revocation_json text,revocation_sha256 text,foreign key(clinician_id,model_id) references consent_models(clinician_id,id));`);
       for (const [name, columns] of [
@@ -115,6 +116,39 @@ export async function restoreEncryptedToSandbox(encrypted, password) {
             `insert into ${name}(${columns.join(",")}) values(${columns.map((_, i) => "$" + (i + 1)).join(",")})`,
             columns.map((k) => row[k]),
           );
+    }
+    if (source.version === 8) {
+      for (const [name, , columns] of BILLING_COLLECTIONS) {
+        const physical = (key) =>
+          key === "payload_json" && name !== "invoices" ? "payload" : key;
+        const type = (key) =>
+          key === "received"
+            ? "boolean"
+            : ["revision", "amount_cents", "year", "sequence"].includes(key)
+              ? "integer"
+              : key.endsWith("_at")
+                ? "timestamptz"
+                : [
+                      "id",
+                      "appointment_id",
+                      "clinician_id",
+                      "patient_id",
+                      "request_id",
+                      "rectifies_id",
+                    ].includes(key)
+                  ? "uuid"
+                  : key === "payload_json" && name !== "invoices"
+                    ? "jsonb"
+                    : "text";
+        await db.exec(
+          `create table ${name}(${columns.map((key) => physical(key) + " " + type(key)).join(",")})`,
+        );
+        for (const row of source[name])
+          await db.query(
+            `insert into ${name}(${columns.map(physical).join(",")}) values(${columns.map((_, i) => "$" + (i + 1)).join(",")})`,
+            columns.map((key) => row[key]),
+          );
+      }
     }
     for (const e of source.audit_events)
       await db.query(
@@ -282,7 +316,7 @@ export async function restoreEncryptedToSandbox(encrypted, password) {
         "exercise_id,revision",
         { payload_json: "payload::text" },
       );
-    if (source.version === 7) {
+    if (source.version >= 7) {
       restored.consent_models = await rows(
         "consent_models",
         MODEL_COLUMNS,
@@ -296,6 +330,15 @@ export async function restoreEncryptedToSandbox(encrypted, password) {
         "id",
       );
     }
+    if (source.version === 8)
+      for (const [name, , columns, order] of BILLING_COLLECTIONS)
+        restored[name] = await rows(
+          name,
+          columns,
+          columns.filter((key) => key.endsWith("_at")),
+          order,
+          name === "invoices" ? {} : { payload_json: "payload::text" },
+        );
     const sourceHash = await snapshotDigest(source),
       restoredHash = await snapshotDigest(restored);
     if (sourceHash !== restoredHash) throw new Error();

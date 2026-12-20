@@ -721,6 +721,70 @@ body.is-appointment-tab #agenda-title + p {
   min-width: 0;
   max-width: 100%;
 }
+#appointment-payment-panel {
+  margin: 20px 0;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+}
+#appointment-payment-panel > summary,
+#billing-settings-panel > summary {
+  min-height: 48px;
+  cursor: pointer;
+  font-weight: 600;
+}
+.billing-toolbar {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 24px 0;
+}
+.billing-toolbar input {
+  width: auto;
+  min-width: 0;
+  max-width: 100%;
+}
+.billing-toolbar button {
+  width: auto;
+}
+.billing-session,
+.billing-invoice {
+  display: block;
+  border-bottom: 1px solid var(--border);
+  padding: 16px 0;
+}
+.billing-session {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.billing-session input {
+  width: 24px;
+  min-height: 24px;
+  margin: 0;
+  flex-shrink: 0;
+}
+.billing-invoice p {
+  overflow-wrap: anywhere;
+}
+.billing-pdf {
+  width: 100%;
+  height: 65vh;
+  min-height: 320px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 10px;
+}
+.billing-pdf canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-bottom: 12px;
+  background: white;
+}
 .field > label {
   margin-top: 0;
   font-size: 0.875rem;
@@ -914,7 +978,7 @@ body.is-appointment-tab #agenda-title + p {
     right: 0;
     bottom: 0;
     z-index: 40;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: 2px;
     padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
     background: var(--sidebar);

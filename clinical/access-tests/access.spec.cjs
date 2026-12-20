@@ -212,6 +212,15 @@ async function mockAuth(
         exported_at: "2026-11-20T12:00:00.000000Z",
         checked_at: "2026-11-22T12:00:00.000000Z",
       };
+    } else if (path === "/rest/v1/rpc/clinical_payment_get") {
+      body = {
+        payment: null,
+        invoiced: false,
+        cancelled:
+          appointments.find(
+            (a) => a.id === request.postDataJSON().p_appointment_id,
+          )?.status === "cancelled",
+      };
     } else if (path === "/rest/v1/rpc/clinical_exercise_list_test") {
       body = customExercises;
       if (catalogMode === "unavailable") {
@@ -4737,4 +4746,272 @@ test.describe("independent practice configuration", () => {
     await expect(page.locator("#practice-file")).toHaveValue("");
     await expect(page.locator("#practice-result")).toHaveText("");
   });
+});
+
+// Financial UI uses the real local PostgreSQL RPCs, with synthetic Auth and data.
+async function mockBillingDatabase(page, { loseFirstIssue = false } = {}) {
+  const { testSource, A } = await import("../backups/test-source.mjs");
+  const db = await testSource();
+  await db.db.query(
+    "update clinical_private.authorized_clinicians set data_mode='clinical',approval_reference='synthetic' where user_id=$1",
+    [A],
+  );
+  await db.asUser();
+  const call = (name, args = {}) => {
+    const keys = Object.keys(args);
+    return db.db
+      .query(
+        `select public.${name}(${keys.map((key, index) => `${key} => $${index + 1}`).join(",")}) as result`,
+        Object.values(args).map((value) =>
+          value !== null && typeof value === "object"
+            ? JSON.stringify(value)
+            : value,
+        ),
+      )
+      .then((r) => r.rows[0].result);
+  };
+  const patient = await call("clinical_patient_register", {
+    p_identity: {
+      given_name: "Persona",
+      family_name: "Sintética",
+      dni: "12345678Z",
+      address: "Domicilio sintético 2",
+    },
+    p_request_id: crypto.randomUUID(),
+  });
+  const appointments = [];
+  for (const local of ["2026-11-18T20:00", "2026-11-20T09:00"]) {
+    const appointment = await call("clinical_appointment_save_typed", {
+      p_id: null,
+      p_expected_revision: null,
+      p_patient_id: patient.id,
+      p_start_local: local,
+      p_minutes: 60,
+      p_status: "scheduled",
+      p_visit_type: "follow_up",
+    });
+    await call("clinical_session_save_test", {
+      p_id: null,
+      p_expected_revision: null,
+      p_appointment_id: appointment.id,
+      p_evolution: "Evolución sintética privada",
+      p_passive: "",
+      p_exercise: "",
+    });
+    appointments.push(appointment);
+  }
+  await mockAuth(page, { dataMode: "clinical" });
+  const names = new Set([
+    "clinical_payment_get",
+    "clinical_payment_save",
+    "clinical_billing_settings_get",
+    "clinical_billing_settings_save",
+    "clinical_billing_month",
+    "clinical_invoice_preview",
+    "clinical_invoice_issue",
+    "clinical_invoice_credit",
+    "clinical_invoice_list",
+    "clinical_invoice_get",
+    "clinical_patient_list_test",
+    "clinical_patient_get",
+    "clinical_agenda_week",
+    "clinical_session_get_test",
+    "clinical_appointment_save_typed",
+    "clinical_session_save_test",
+  ]);
+  const writes = [];
+  let lost = false;
+  await owner(page).route("**/rest/v1/rpc/**", async (route) => {
+    const name = new URL(route.request().url()).pathname.split("/").at(-1);
+    if (!names.has(name)) return route.fallback();
+    const args = route.request().postDataJSON() || {};
+    try {
+      const data = await call(name, args);
+      if (
+        [
+          "clinical_invoice_issue",
+          "clinical_payment_save",
+          "clinical_invoice_credit",
+        ].includes(name)
+      )
+        writes.push({ name, args, data });
+      if (loseFirstIssue && name === "clinical_invoice_issue" && !lost) {
+        lost = true;
+        return route.fulfill({
+          status: 503,
+          contentType: "application/json",
+          body: '{"message":"Synthetic response lost after commit"}',
+        });
+      }
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(data),
+      });
+    } catch (error) {
+      await route.fulfill({
+        status: error.code === "42501" ? 403 : 400,
+        contentType: "application/json",
+        body: JSON.stringify({ code: error.code, message: error.message }),
+      });
+    }
+  });
+  return { db, patient, appointments, writes, call };
+}
+
+test("monthly billing saves editable cash and Bizum payments and issues one chosen invoice without duplicates", async ({
+  page,
+}, testInfo) => {
+  test.setTimeout(90000);
+  const fixture = await mockBillingDatabase(page, { loseFirstIssue: true });
+  try {
+    await authorized(page);
+    page = await navigate(page, "agenda");
+    await page.locator("#agenda-date").fill("2026-11-20");
+    await page.locator("#agenda-load").click();
+    await expect(page.locator("#agenda-calendar .agenda-event")).toHaveCount(2);
+    let child = await openAgendaTab(
+      page,
+      page.locator(
+        '#agenda-calendar td[data-date="2026-11-18"][data-hour="20"] .agenda-event',
+      ),
+    );
+    await child.locator("#appointment-payment-panel summary").click();
+    await expect(child.locator("#appointment-payment-amount")).toHaveValue(
+      "35,00",
+    );
+    await expect(
+      child.locator("#appointment-payment-method option"),
+    ).toHaveText(["Selecciona el modo de pago", "Efectivo", "Bizum"]);
+    await child.locator("#appointment-payment-method").selectOption("cash");
+    await child.locator("#appointment-payment-received").check();
+    await child
+      .locator("#appointment-payment-form button[type=submit]")
+      .click();
+    await expect(child.locator("#status")).toContainText("Cobro guardado");
+    await child.locator("#appointment-payment-method").selectOption("bizum");
+    await child.locator("#appointment-payment-amount").fill("42,50");
+    await returnPatientToDirectory(child, "#agenda-finish");
+    child = await openAgendaTab(
+      page,
+      page.locator(
+        '#agenda-calendar td[data-date="2026-11-18"][data-hour="20"] .agenda-event',
+      ),
+    );
+    await child.locator("#appointment-payment-panel summary").click();
+    await expect(child.locator("#appointment-payment-method")).toHaveValue(
+      "bizum",
+    );
+    await expect(child.locator("#appointment-payment-amount")).toHaveValue(
+      "42,50",
+    );
+    await expect(child.locator("#appointment-payment-received")).toBeChecked();
+    await returnPatientToDirectory(child, "#agenda-close");
+    page = await navigate(page, "billing");
+    await expect(page.locator("#status")).toContainText(
+      "Completa y guarda tus datos fiscales",
+    );
+    await page.locator("#billing-month").fill("2026-11");
+    await page.locator("#billing-load").click();
+    await expect(page.locator("#billing-patient option")).toHaveCount(2);
+    for (const [field, value] of Object.entries({
+      name: "Profesional Sintético",
+      nif: "12345678Z",
+      address: "Calle de Ejemplo 1",
+      email: "synthetic@example.invalid",
+      registration: "0000",
+      series: "MLR",
+    }))
+      await page.locator("#billing-" + field).fill(value);
+    await page.locator("#billing-settings-form button").click();
+    await expect(page.locator("#status")).toContainText(
+      "Datos fiscales guardados",
+    );
+    await page.locator("#billing-settings-panel summary").click();
+    await page.locator("#billing-patient").selectOption(fixture.patient.id);
+    await expect(page.locator(".billing-session input")).toHaveCount(2);
+    for (const input of await page.locator(".billing-session input").all())
+      await input.check();
+    await expect(page.locator("#billing-total")).toContainText("77,50");
+    let releasePreview;
+    const previewGate = new Promise((resolve) => {
+      releasePreview = resolve;
+    });
+    await page.route(
+      "**/rest/v1/rpc/clinical_invoice_preview",
+      async (route) => {
+        await previewGate;
+        await route.fallback();
+      },
+      { times: 1 },
+    );
+    const oldPreview = page.waitForRequest(
+      "**/rest/v1/rpc/clinical_invoice_preview",
+    );
+    await page.locator("#billing-preview").click();
+    await oldPreview;
+    await page.locator(".billing-session input").first().uncheck();
+    releasePreview();
+    await expect(page.locator("#billing-preview")).toBeEnabled();
+    await expect(page.locator("#billing-preview-panel")).toBeHidden();
+    await expect(page.locator("#billing-issue")).toBeDisabled();
+    await page.locator(".billing-session input").first().check();
+    await page.locator("#billing-preview").click();
+    await expect(page.locator("#billing-preview-summary")).toContainText(
+      "2 sesiones",
+    );
+    await expect(page.locator("#billing-preview-summary")).toContainText(
+      "77,50",
+    );
+    await expect(page.locator("#billing-pdf-preview canvas")).toHaveCount(1);
+    await expect(page.locator("#billing-pdf-preview .sr-only")).toContainText(
+      "Fisioterapia asistencial",
+    );
+    await page.screenshot({
+      path: testInfo.outputPath("monthly-billing.png"),
+      fullPage: true,
+    });
+    await page.locator("#billing-issue").click();
+    await expect(page.locator("#status")).toContainText(
+      "No se pudo confirmar la emisión",
+    );
+    await expect(page.locator("#billing-patient")).toBeDisabled();
+    const downloading = page.waitForEvent("download");
+    await page.locator("#billing-issue").click();
+    const downloaded = await downloading;
+    const { PDFDocument } = await import("pdf-lib");
+    expect(
+      (
+        await PDFDocument.load(await readFile(await downloaded.path()))
+      ).getPageCount(),
+    ).toBe(1);
+    await expect(page.locator("#status")).toContainText("emitida y guardada");
+    const requests = fixture.writes.filter(
+      (c) => c.name === "clinical_invoice_issue",
+    );
+    expect(requests).toHaveLength(2);
+    expect(requests[0].args.p_request_id).toBe(requests[1].args.p_request_id);
+    expect(requests[0].data.id).toBe(requests[1].data.id);
+    expect(JSON.parse(requests[1].data.payload_json).total_cents).toBe(7750);
+    await expect(page.locator(".billing-session input:enabled")).toHaveCount(0);
+    await page
+      .locator("#billing-invoices button")
+      .filter({ hasText: /^Rectificar / })
+      .click();
+    await page.locator("#billing-credit-reason").fill("Corrección sintética");
+    const creditDownload = page.waitForEvent("download");
+    await page.locator("#billing-credit-form button[type=submit]").click();
+    await creditDownload;
+    await expect(page.locator("#status")).toContainText(
+      "Se conserva la factura original",
+    );
+    await expect(page.locator(".billing-invoice")).toHaveCount(2);
+    await expect(page.locator(".billing-session input:enabled")).toHaveCount(2);
+    await page.locator("#logout").click();
+    await expect(page.locator("#billing-nif")).toHaveValue("");
+    await expect(page.locator("#billing-invoices")).toHaveText("");
+    await expect(page.locator("#billing-pdf-preview")).toBeEmpty();
+  } finally {
+    await fixture.db.db.close();
+  }
 });

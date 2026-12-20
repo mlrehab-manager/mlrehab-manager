@@ -2,6 +2,11 @@ import { validateClinicalPatient } from "../records/identity.mjs";
 import { VISIT_TYPES } from "../records/visit-types.mjs";
 import { MAX_PLAINTEXT_BYTES } from "./crypto.mjs";
 import {
+  validateBillingSnapshot,
+  verifySnapshotInvoices,
+} from "./billing-snapshot.mjs";
+import { BILLING_COLLECTIONS } from "../records/billing.mjs";
+import {
   validateConsentSnapshot,
   verifySnapshotConsents,
 } from "./consent-snapshot.mjs";
@@ -109,6 +114,12 @@ function payload(value, version) {
 }
 
 export function validateSnapshot(value) {
+  if (value?.version === 8) {
+    requireValue(
+      encoder.encode(JSON.stringify(value)).length <= MAX_PLAINTEXT_BYTES,
+    );
+    return validateBillingSnapshot(value, validateSnapshot);
+  }
   if (value?.version === 7) {
     requireValue(
       encoder.encode(JSON.stringify(value)).length <= MAX_PLAINTEXT_BYTES,
@@ -331,7 +342,8 @@ function canonical(value) {
 }
 export async function snapshotDigest(value) {
   const s = validateSnapshot(value);
-  if (s.version === 7) await verifySnapshotConsents(s);
+  if (s.version >= 7) await verifySnapshotConsents(s);
+  if (s.version === 8) await verifySnapshotInvoices(s);
   const rows = {
     clinician_id: s.clinician_id,
     patients: s.patients.sort((a, b) => a.id.localeCompare(b.id)),
@@ -366,13 +378,20 @@ export async function snapshotDigest(value) {
       (a, b) =>
         a.exercise_id.localeCompare(b.exercise_id) || a.revision - b.revision,
     );
-  if (s.version === 7) {
+  if (s.version >= 7) {
     rows.consent_models = [...s.consent_models].sort((a, b) =>
       a.id.localeCompare(b.id),
     );
     rows.consents = [...s.consents].sort((a, b) => a.id.localeCompare(b.id));
     rows.data_mode = s.data_mode;
   }
+  if (s.version === 8)
+    for (const [name] of BILLING_COLLECTIONS)
+      rows[name] = [...s[name]].sort((a, b) =>
+        JSON.stringify(canonical(a)).localeCompare(
+          JSON.stringify(canonical(b)),
+        ),
+      );
   const bytes = await crypto.subtle.digest(
     "SHA-256",
     encoder.encode(JSON.stringify(canonical(rows))),

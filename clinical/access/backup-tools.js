@@ -162,7 +162,7 @@ export function installBackupTools({
         await snapshotDigest(snapshot);
         if (
           (snapshot.version === (isClinicalMode() ? 6 : 5) ||
-            (snapshot.version === 7 &&
+            (snapshot.version >= 7 &&
               isClinicalMode() === (snapshot.data_mode === "clinical"))) &&
           exportEvent
         ) {
@@ -185,7 +185,7 @@ export function installBackupTools({
           $("backup-custody").hidden = false;
         }
         message(
-          `Archivo verificado: ${snapshot.patients.length} pacientes ficticios, ${snapshot.patient_versions.length} versiones y ${snapshot.audit_events.length} eventos.${snapshot.version >= 2 ? ` Incluye ${snapshot.appointments.length} citas y ${snapshot.sessions.length} sesiones.` : ""}${snapshot.version >= 3 ? ` Incluye ${snapshot.custom_exercises.length} ejercicios propios.` : ""}${snapshot.version === 7 ? ` Incluye ${snapshot.consents.length} consentimientos y sus modelos, firmas y revocaciones.` : ""} No se han cambiado datos de la base.`,
+          `Archivo verificado: ${snapshot.patients.length} pacientes ficticios, ${snapshot.patient_versions.length} versiones y ${snapshot.audit_events.length} eventos.${snapshot.version >= 2 ? ` Incluye ${snapshot.appointments.length} citas y ${snapshot.sessions.length} sesiones.` : ""}${snapshot.version >= 3 ? ` Incluye ${snapshot.custom_exercises.length} ejercicios propios.` : ""}${snapshot.version >= 7 ? ` Incluye ${snapshot.consents.length} consentimientos y sus modelos, firmas y revocaciones.` : ""}${snapshot.version === 8 ? ` Incluye ${snapshot.appointment_payments.length} registros de cobro y ${snapshot.invoices.length} facturas y rectificativas, junto a tus datos fiscales.` : ""} No se han cambiado datos de la base.`,
         );
       } catch {
         if (isCurrent() && attempt === checkEpoch)

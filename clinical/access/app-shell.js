@@ -6,6 +6,7 @@ const titles = {
   agenda: "Agenda",
   patients: "Pacientes",
   exercises: "Ejercicios",
+  billing: "Facturas",
   backups: "Copias",
   access: "Acceso y seguridad",
 };
