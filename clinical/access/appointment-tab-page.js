@@ -62,6 +62,7 @@ export async function installAppointmentTabPage() {
           button.disabled = false;
         });
       bridge.draft(pending());
+      document.dispatchEvent(new CustomEvent("mlrehab:idle"));
     }
   }
   const patientId = await bridge.ready;

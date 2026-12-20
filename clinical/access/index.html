@@ -315,6 +315,22 @@
                 ></path></svg
               ><span>Copias</span>
             </button>
+            <button
+              type="button"
+              data-app-page="billing"
+              aria-controls="billing-panel"
+              class="app-nav-item"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                aria-hidden="true"
+              >
+                <path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6" /></svg
+              ><span>Facturas</span>
+            </button>
           </nav>
           <div class="sidebar-footer">
             <button
@@ -630,6 +646,55 @@
                     </button>
                   </fieldset>
                 </form>
+                <details id="appointment-payment-panel" hidden>
+                  <summary>Pago de la cita</summary>
+                  <form id="appointment-payment-form" autocomplete="off">
+                    <fieldset
+                      id="appointment-payment-fields"
+                      class="fields-grid"
+                    >
+                      <legend>Cobro</legend>
+                      <div class="field">
+                        <label for="appointment-payment-method"
+                          >Modo de pago</label
+                        ><select id="appointment-payment-method">
+                          <option value="" disabled hidden>
+                            Selecciona el modo de pago
+                          </option>
+                          <option value="cash">Efectivo</option>
+                          <option value="bizum">Bizum</option>
+                        </select>
+                      </div>
+                      <div class="field">
+                        <label for="appointment-payment-amount"
+                          >Importe de la sesión (€)</label
+                        ><input
+                          id="appointment-payment-amount"
+                          type="text"
+                          inputmode="decimal"
+                          maxlength="9"
+                          value="35,00"
+                          required
+                        />
+                      </div>
+                      <label class="check-row field-full"
+                        ><input
+                          id="appointment-payment-received"
+                          type="checkbox"
+                        />He recibido el pago</label
+                      >
+                      <p>
+                        Tarifa inicial: 35 €. Puedes modificarla por cita. La
+                        forma de pago no marca el cobro como recibido.
+                      </p>
+                      <button type="submit">Guardar cobro</button
+                      ><button id="appointment-payment-reload" type="button">
+                        Cargar cobro guardado
+                      </button>
+                    </fieldset>
+                    <p id="appointment-payment-result" aria-live="polite"></p>
+                  </form>
+                </details>
                 <form id="session-form" autocomplete="off" hidden>
                   <p id="session-state"></p>
                   <fieldset id="session-fields">
@@ -700,6 +765,154 @@
                 <h2 id="agenda-group-title">Elige una cita</h2>
                 <div id="agenda-group-list"></div>
                 <button id="agenda-group-close" type="button">Cerrar</button>
+              </dialog>
+            </section>
+            <section
+              id="billing-panel"
+              data-app-view="billing"
+              class="workspace-page"
+              aria-labelledby="billing-title"
+            >
+              <h2 id="billing-title">Facturación mensual</h2>
+              <p>
+                Elige un mes, un paciente y las sesiones realizadas que quieres
+                incluir. Una factura agrupa las sesiones seleccionadas del mismo
+                paciente.
+              </p>
+              <details id="billing-settings-panel" class="editor-card">
+                <summary>Mis datos fiscales</summary>
+                <form id="billing-settings-form" autocomplete="off">
+                  <fieldset id="billing-settings-fields" class="fields-grid">
+                    <legend>Emisor de las facturas</legend>
+                    <div class="field">
+                      <label for="billing-name">Nombre o razón social</label
+                      ><input id="billing-name" maxlength="180" required />
+                    </div>
+                    <div class="field">
+                      <label for="billing-nif">NIF del profesional</label
+                      ><input
+                        id="billing-nif"
+                        maxlength="20"
+                        autocapitalize="characters"
+                        spellcheck="false"
+                        required
+                      />
+                    </div>
+                    <div class="field field-full">
+                      <label for="billing-address">Domicilio fiscal</label
+                      ><input id="billing-address" maxlength="500" required />
+                    </div>
+                    <div class="field">
+                      <label for="billing-email">Correo de contacto</label
+                      ><input
+                        id="billing-email"
+                        type="email"
+                        maxlength="254"
+                        required
+                      />
+                    </div>
+                    <div class="field">
+                      <label for="billing-registration">Nº de colegiado</label
+                      ><input
+                        id="billing-registration"
+                        maxlength="40"
+                        required
+                      />
+                    </div>
+                    <div class="field">
+                      <label for="billing-series"
+                        >Serie exclusiva para MLREHAB</label
+                      ><input
+                        id="billing-series"
+                        value="MLR"
+                        minlength="2"
+                        maxlength="12"
+                        pattern="[A-Z][A-Z0-9-]{1,11}"
+                        autocapitalize="characters"
+                        required
+                      />
+                    </div>
+                    <p>
+                      Usa una serie que no emplees en otro programa. La
+                      numeración es correlativa por serie y año. Cada factura
+                      conserva los datos fiscales con los que se emitió.
+                    </p>
+                    <p>
+                      Fisioterapia asistencial exenta de IVA: artículo 20.Uno.3º
+                      de la Ley 37/1992. Este apartado no envía registros
+                      automáticamente a la AEAT.
+                    </p>
+                    <button type="submit">Guardar datos fiscales</button>
+                  </fieldset>
+                </form>
+              </details>
+              <div class="billing-toolbar">
+                <label for="billing-month">Mes de las sesiones</label
+                ><input id="billing-month" type="month" required /><button
+                  id="billing-load"
+                  type="button"
+                >
+                  Cargar mes
+                </button>
+              </div>
+              <fieldset id="billing-selection-fields" class="editor-card">
+                <legend>Preparar factura de un paciente</legend>
+                <label for="billing-patient">Paciente</label
+                ><select id="billing-patient">
+                  <option value="">Selecciona un paciente</option>
+                </select>
+                <p id="billing-selection-info"></p>
+                <div id="billing-sessions"></div>
+                <p id="billing-total" aria-live="polite"></p>
+                <button id="billing-preview" type="button">
+                  Preparar vista previa
+                </button>
+              </fieldset>
+              <section id="billing-preview-panel" class="editor-card" hidden>
+                <h3>Revisa antes de emitir</h3>
+                <p id="billing-preview-summary"></p>
+                <p>
+                  La vista previa es un borrador sin número. Al emitir se asigna
+                  el número definitivo y se conserva la factura. Los errores
+                  posteriores se corrigen con una rectificativa.
+                </p>
+                <div
+                  id="billing-pdf-preview"
+                  role="region"
+                  aria-label="Vista previa de la factura"
+                  class="billing-pdf"
+                ></div>
+                <button id="billing-preview-download" type="button">
+                  Descargar borrador</button
+                ><button id="billing-issue" type="button" class="primary">
+                  Emitir y guardar factura
+                </button>
+              </section>
+              <section class="list-card">
+                <h3>Facturas de las sesiones de este mes</h3>
+                <div id="billing-invoices"></div>
+              </section>
+              <dialog
+                id="billing-credit-dialog"
+                aria-labelledby="billing-credit-title"
+              >
+                <h3 id="billing-credit-title">Rectificación total</h3>
+                <p>
+                  Se conserva la factura original y se emite una rectificativa
+                  por el importe completo. Sus sesiones podrán volver a
+                  seleccionarse para una factura nueva.
+                </p>
+                <form id="billing-credit-form">
+                  <label for="billing-credit-reason">Motivo</label
+                  ><input
+                    id="billing-credit-reason"
+                    maxlength="500"
+                    required
+                  /><button type="submit">Emitir rectificativa</button
+                  ><button id="billing-credit-close" type="button">
+                    Cerrar
+                  </button>
+                </form>
               </dialog>
             </section>
             <section

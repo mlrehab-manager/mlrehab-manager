@@ -8,6 +8,11 @@ import {
   clearPracticeConfiguration,
 } from "./practice-configuration.js";
 import { installAppShell } from "./app-shell.js";
+import {
+  installBillingTools,
+  clearBillingData,
+  hasBillingChanges,
+} from "./billing-tools.js";
 import { installPatientTabs } from "./patient-tabs.js";
 import { installPatientTabPage } from "./patient-tab-page.js";
 import { installAppointmentTabPage } from "./appointment-tab-page.js";
@@ -39,6 +44,7 @@ const hasAnyChanges = () =>
   hasPatientChanges() ||
   hasAgendaChanges() ||
   hasCustomExerciseChanges() ||
+  hasBillingChanges() ||
   patientTabs?.hasPendingChanges();
 const confirmAllDiscard = () =>
   !hasAnyChanges() ||
@@ -78,6 +84,7 @@ function reset() {
   clearPracticeConfiguration();
   clearPatientData();
   clearAgendaData();
+  clearBillingData();
   clearCustomExerciseData();
   $("enroll").hidden = false;
   $("login").reset();
@@ -156,7 +163,7 @@ if (location.origin !== ACCESS_ORIGIN || window.self !== window.top) {
     const current = epoch;
     document
       .querySelectorAll(
-        "form button, select, #enroll, #test-revoke, #add-reserve, #patients-panel button, #agenda-panel button, #custom-exercises-panel button, #backup-status-load, #agenda-date",
+        "form button, select, #enroll, #test-revoke, #add-reserve, #patients-panel button, #agenda-panel button, #custom-exercises-panel button, #billing-panel button, #backup-status-load, #agenda-date",
       )
       .forEach((el) => {
         el.disabled = true;
@@ -172,12 +179,13 @@ if (location.origin !== ACCESS_ORIGIN || window.self !== window.top) {
       busy = false;
       document
         .querySelectorAll(
-          "form button, select, #enroll, #test-revoke, #add-reserve, #patients-panel button, #agenda-panel button, #custom-exercises-panel button, #backup-status-load, #agenda-date",
+          "form button, select, #enroll, #test-revoke, #add-reserve, #patients-panel button, #agenda-panel button, #custom-exercises-panel button, #billing-panel button, #backup-status-load, #agenda-date",
         )
         .forEach((el) => {
           el.disabled = false;
         });
       flushPatientRefresh();
+      document.dispatchEvent(new CustomEvent("mlrehab:idle"));
     }
   }
 
@@ -256,6 +264,12 @@ if (location.origin !== ACCESS_ORIGIN || window.self !== window.top) {
     message,
     openAppointmentInTab: (row) => patientTabs.openAppointment(row),
     hasOtherChanges: () => patientTabs.hasPendingChanges(),
+  });
+  installBillingTools({
+    client,
+    run,
+    isAuthorized: () => active && !$("complete").hidden,
+    message,
   });
 
   async function showMfa(isCurrent) {

@@ -1,0 +1,21 @@
+# Cobros y facturación mensual
+
+En una cita guardada, «Pago de la cita» permite anotar Efectivo o Bizum, modificar la tarifa inicial de 35 € y confirmar por separado si el pago se ha recibido. El cobro se guarda aunque la sesión clínica ya esté cerrada. «Guardar y cerrar pestaña» incluye los cambios pendientes del cobro. Cambiar el pago conserva sus versiones y no modifica las notas del tratamiento.
+
+En «Facturas» se guardan privadamente los datos fiscales del profesional, incluido su NIF y una serie exclusiva para MLREHAB. La ficha del paciente debe contener su identificación fiscal y domicilio. La selección mensual incluye sesiones realizadas; cada factura agrupa las sesiones seleccionadas de un único paciente. Las sesiones pendientes de cobro también pueden facturarse, con su estado indicado.
+
+La vista previa se genera sin número y se representa por páginas dentro de la aplicación. La emisión es una acción explícita: el servidor vuelve a comprobar identidad, revisiones, mes, sesiones e importes; asigna una numeración correlativa por serie y año; y conserva una copia inalterable de los datos de emisor, destinatario y líneas. El PDF se descarga de ese registro guardado y puede volver a obtenerse desde el listado. Una respuesta de red perdida se reintenta con la misma solicitud. Una sesión facturada no puede incluirse en otra factura vigente.
+
+La configuración corresponde a fisioterapia asistencial exenta de IVA, con la referencia al artículo 20.Uno.3º de la Ley 37/1992. El documento incluye fecha de expedición, fechas de los servicios, número, identificaciones fiscales, domicilios, concepto, importes y exención. Los conceptos contienen «Fisioterapia asistencial» y no incorporan notas ni diagnósticos.
+
+Las facturas emitidas se corrigen mediante rectificación total: se conserva la original, se emite una rectificativa con importe negativo, referencia y motivo, y sus sesiones vuelven a estar disponibles para una factura nueva. La forma o el estado del cobro pueden actualizarse después de facturar; el importe requiere rectificar primero. La factura conserva el cobro registrado en su fecha de emisión.
+
+Este módulo genera facturas ordinarias y requiere revisar los datos fiscales antes de emitir. La integración con los registros, QR, envío y declaración responsable del RRSIF/VERI*FACTU necesita un desarrollo específico. Referencias oficiales consultadas: [AEAT, ámbito y preguntas frecuentes](https://sede.agenciatributaria.gob.es/Sede/iva/sistemas-informaticos-facturacion-verifactu/preguntas-frecuentes.html) y [AEAT, plazo de adaptación vigente](https://sede.agenciatributaria.gob.es/Sede/iva/sistemas-informaticos-facturacion-verifactu/nota-informativa-ampliacion-plazo-adaptacion-facturacion.html). La aplicación no presenta este módulo como software certificado ni añade distintivos fiscales que no haya generado el procedimiento correspondiente.
+
+## Persistencia y recuperación
+
+Cinco tablas privadas con RLS y sin acceso directo de `anon`/`authenticated` conservan cobros, versiones, configuración fiscal y facturas. Las API públicas son invoker; sus funciones privadas exigen el acceso admitido AAL2 y la sesión vigente ya utilizados por la aplicación. Las pestañas de tratamiento solo acceden al cobro de la cita vinculada. Los importes se expresan como céntimos enteros.
+
+Los datos financieros y su auditoría se incluyen completos en las copias cifradas versión 8. Se conservan las lecturas de versiones 1–7. Se comprueban asociaciones, versiones, importes, facturas, rectificativas y huellas de documentos antes de aceptar o restaurar una copia. El procedimiento de recuperación usa las 23 migraciones del manifiesto e incluye las nuevas tablas; rechaza un destino ocupado o el proyecto de trabajo. Deben conservarse las copias anteriores al cambio y crear una nueva copia verificada después de registrar cobros o facturas.
+
+Validación: pruebas SQL con identidades sintéticas, recuperación cifrada en PostgreSQL aislado, restauración del servicio en una instancia nueva y flujo de navegador con las RPC SQL reales de pruebas. Los casos incluyen AAL1/anon/sesión revocada/otro usuario, precios y métodos inválidos, revisiones antiguas, selección de sesiones, reintento tras una emisión confirmada en servidor pero sin respuesta, rectificación y limpieza al salir.

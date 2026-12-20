@@ -8,6 +8,7 @@ const write = new Set([
   "clinical_patient_archive_test",
   "clinical_appointment_save_typed",
   "clinical_session_save_test",
+  "clinical_payment_save",
   "clinical_consent_sign",
   "clinical_consent_revoke",
 ]);
@@ -58,6 +59,8 @@ function allowed(record, name, args) {
     );
   if (name === "clinical_session_get_test")
     return args?.p_appointment_id === record.appointmentId;
+  if (["clinical_payment_get", "clinical_payment_save"].includes(name))
+    return args?.p_appointment_id === record.appointmentId;
   if (name === "clinical_session_save_test")
     return (
       args?.p_appointment_id === record.appointmentId &&
@@ -69,6 +72,15 @@ function allowed(record, name, args) {
 function scopedResult(record, name, result) {
   if (result.error || !record.appointmentId) return result;
   const data = result.data;
+  if (["clinical_payment_get", "clinical_payment_save"].includes(name)) {
+    const row = name === "clinical_payment_get" ? data?.payment : data;
+    if (
+      row &&
+      (row.appointment_id !== record.appointmentId ||
+        row.patient_id !== record.patientId)
+    )
+      return { data: null, error: { code: "NETWORK_ERROR" } };
+  }
   if (name === "clinical_agenda_week" && data) {
     const rows = (data.appointments ?? []).filter(
       (row) =>
