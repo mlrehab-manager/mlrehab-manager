@@ -5,8 +5,13 @@ const CORE_IDENTITY_FIELDS = [
   "phone",
   "email",
 ];
-export const IDENTITY_FIELDS = [...CORE_IDENTITY_FIELDS, "address", "dni"];
-export const NOTE_FIELDS = [
+const OPTIONAL_IDENTITY_FIELDS = ["address", "dni", "sex"];
+export const IDENTITY_FIELDS = [
+  ...CORE_IDENTITY_FIELDS,
+  ...OPTIONAL_IDENTITY_FIELDS,
+];
+export const SEX_VALUES = ["female", "male", "intersex", "not_specified"];
+export const CORE_NOTE_FIELDS = [
   "reason",
   "precautions",
   "history",
@@ -14,6 +19,36 @@ export const NOTE_FIELDS = [
   "diagnosis",
   "goals",
 ];
+export const ADDITIONAL_NOTE_FIELDS = [
+  "treatment_plan",
+  "discharge_date",
+  "discharge_summary",
+];
+export const NOTE_FIELDS = [...CORE_NOTE_FIELDS, ...ADDITIONAL_NOTE_FIELDS];
+export const noteLimit = (field) =>
+  ["history", "exam", "treatment_plan"].includes(field)
+    ? 8000
+    : ["precautions", "discharge_summary"].includes(field)
+      ? 4000
+      : field === "discharge_date"
+        ? 10
+        : 2000;
+export function validClinicalDay(value) {
+  if (!/^\d{4}-\d{2}-\d{2}$/u.test(value) || value.startsWith("0000"))
+    return false;
+  const date = new Date(value + "T00:00:00Z"),
+    today = new Intl.DateTimeFormat("sv-SE", {
+      timeZone: "Europe/Madrid",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).format(new Date());
+  return (
+    Number.isFinite(+date) &&
+    date.toISOString().slice(0, 10) === value &&
+    value <= today
+  );
+}
 const text = (value) => value.trim().replace(/\s+/gu, " ");
 export function normalizeIdentity(value, requireNames = true) {
   if (
@@ -77,6 +112,8 @@ export function normalizeIdentity(value, requireNames = true) {
       throw new Error("El domicilio admite hasta 500 caracteres");
     if (field === "dni" && v && !/^[A-Z0-9]{3,20}$/u.test(v))
       throw new Error("Revisa el DNI/NIE: usa entre 3 y 20 letras o números");
+    if (field === "sex" && v && !SEX_VALUES.includes(v))
+      throw new Error("Revisa el sexo registrado");
     result[field] = v;
   }
   return result;
@@ -86,8 +123,9 @@ export function validateClinicalPatient(value) {
     "record_type",
     "name",
     ...CORE_IDENTITY_FIELDS,
-    ...["address", "dni"].filter((k) => value && Object.hasOwn(value, k)),
-    ...NOTE_FIELDS,
+    ...OPTIONAL_IDENTITY_FIELDS.filter((k) => value && Object.hasOwn(value, k)),
+    ...CORE_NOTE_FIELDS,
+    ...ADDITIONAL_NOTE_FIELDS.filter((k) => value && Object.hasOwn(value, k)),
   ];
   if (
     !value ||
@@ -112,13 +150,18 @@ export function validateClinicalPatient(value) {
   )
     throw new Error("Identificación no canónica");
   for (const field of NOTE_FIELDS) {
-    const max = ["history", "exam"].includes(field)
-      ? 8000
-      : field === "precautions"
-        ? 4000
-        : 2000;
+    if (ADDITIONAL_NOTE_FIELDS.includes(field) && !Object.hasOwn(value, field))
+      continue;
+    const max = noteLimit(field);
     if (typeof value[field] !== "string" || [...value[field]].length > max)
       throw new Error("Campo clínico no válido");
+    if (
+      field === "discharge_date" &&
+      value[field] &&
+      (!validClinicalDay(value[field]) ||
+        (value.birth_date && value[field] < value.birth_date))
+    )
+      throw new Error("Fecha de alta no válida");
   }
   return value;
 }

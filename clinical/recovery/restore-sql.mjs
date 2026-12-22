@@ -79,6 +79,7 @@ const collections = [
       "evolution",
       "passive",
       "exercise",
+      "details",
       "revision",
       "created_at",
       "updated_at",
@@ -164,7 +165,7 @@ export function snapshotQuery(snapshot) {
   const lists = activeCollections(snapshot).map(
     ([name, table, fields, order]) => {
       const values = fields
-        .filter((f) => f !== "visit_type")
+        .filter((f) => f !== "visit_type" && f !== "details")
         .flatMap((f) => [
           literal(f),
           f === "payload_json" && !textPayloadTables.includes(table)
@@ -179,7 +180,9 @@ export function snapshotQuery(snapshot) {
       const type =
         table === "appointments"
           ? " || case when visit_type='unclassified' then '{}'::jsonb else jsonb_build_object('visit_type',visit_type) end"
-          : "";
+          : table === "clinical_sessions"
+            ? " || case when details='{}'::jsonb then '{}'::jsonb else jsonb_build_object('details',details) end"
+            : "";
       return `${literal(name)},(select coalesce(jsonb_agg(jsonb_build_object(${values})${type} order by ${order}),'[]'::jsonb) from clinical_private.${table})`;
     },
   );
@@ -229,9 +232,14 @@ export async function recoveryDataSql(
           .map(
             (f) =>
               literal(
-                f === "visit_type" ? (row[f] ?? "unclassified") : row[f],
+                f === "details"
+                  ? JSON.stringify(row.details ?? {})
+                  : f === "visit_type"
+                    ? (row[f] ?? "unclassified")
+                    : row[f],
               ) +
-              (f === "payload_json" && !textPayloadTables.includes(table)
+              (f === "details" ||
+              (f === "payload_json" && !textPayloadTables.includes(table))
                 ? "::jsonb"
                 : ""),
           )

@@ -697,6 +697,7 @@
                 </details>
                 <form id="session-form" autocomplete="off" hidden>
                   <p id="session-state"></p>
+                  <p id="session-record-identity"></p>
                   <fieldset id="session-fields">
                     <legend>Sesión ficticia</legend>
                     <label for="session-evolution">Evolución de la sesión</label
@@ -711,6 +712,76 @@
                       rows="4"
                       maxlength="4000"
                     ></textarea>
+                    <details id="session-needling-details">
+                      <summary>Registro de EPI y punción seca</summary>
+                      <p>Completa estos campos cuando apliques la técnica.</p>
+                      <fieldset class="fields-grid">
+                        <legend>EPI / electrólisis percutánea</legend>
+                        <div class="field field-full">
+                          <label for="session-epi-area"
+                            >Zona tratada con EPI</label
+                          ><textarea
+                            id="session-epi-area"
+                            rows="2"
+                            maxlength="2000"
+                          ></textarea>
+                        </div>
+                        <div class="field field-full">
+                          <label for="session-epi-parameters"
+                            >Parámetros de EPI</label
+                          ><textarea
+                            id="session-epi-parameters"
+                            rows="2"
+                            maxlength="2000"
+                          ></textarea>
+                        </div>
+                        <div class="field">
+                          <label for="session-epi-needles"
+                            >Número de agujas de EPI</label
+                          ><input
+                            id="session-epi-needles"
+                            type="number"
+                            min="0"
+                            max="1000"
+                            step="1"
+                            inputmode="numeric"
+                          />
+                        </div>
+                      </fieldset>
+                      <fieldset class="fields-grid">
+                        <legend>Punción seca</legend>
+                        <div class="field field-full">
+                          <label for="session-dry_needling-area"
+                            >Zona tratada con punción seca</label
+                          ><textarea
+                            id="session-dry_needling-area"
+                            rows="2"
+                            maxlength="2000"
+                          ></textarea>
+                        </div>
+                        <div class="field field-full">
+                          <label for="session-dry_needling-parameters"
+                            >Parámetros de punción seca</label
+                          ><textarea
+                            id="session-dry_needling-parameters"
+                            rows="2"
+                            maxlength="2000"
+                          ></textarea>
+                        </div>
+                        <div class="field">
+                          <label for="session-dry_needling-needles"
+                            >Número de agujas de punción seca</label
+                          ><input
+                            id="session-dry_needling-needles"
+                            type="number"
+                            min="0"
+                            max="1000"
+                            step="1"
+                            inputmode="numeric"
+                          />
+                        </div>
+                      </fieldset>
+                    </details>
                     <label for="session-exercise">Ejercicio terapéutico</label
                     ><textarea
                       id="session-exercise"
@@ -751,6 +822,14 @@
                         aria-label="Ejercicios del catálogo"
                       ></ul>
                     </details>
+                    <label for="session-incidents"
+                      >Incidencias de la sesión</label
+                    >
+                    <textarea
+                      id="session-incidents"
+                      rows="3"
+                      maxlength="4000"
+                    ></textarea>
                     <button type="submit">Guardar sesión ficticia</button>
                   </fieldset>
                 </form>
@@ -989,13 +1068,23 @@
                       </div>
                       <div class="field field-full">
                         <label for="patient-create-birth_date"
-                          >Fecha de nacimiento ficticia (opcional)</label
+                          >Fecha de nacimiento ficticia</label
                         ><input
                           id="patient-create-birth_date"
                           type="date"
                           maxlength="10"
                           autocomplete="off"
                         />
+                      </div>
+                      <div class="field">
+                        <label for="patient-create-sex">Sexo</label
+                        ><select id="patient-create-sex">
+                          <option value="">Sin registrar</option>
+                          <option value="female">Femenino</option>
+                          <option value="male">Masculino</option>
+                          <option value="intersex">Intersexual</option>
+                          <option value="not_specified">No consta</option>
+                        </select>
                       </div>
                       <div class="field">
                         <label for="patient-create-phone"
@@ -1018,9 +1107,7 @@
                         />
                       </div>
                       <div class="field">
-                        <label for="patient-create-dni"
-                          >DNI/NIE ficticio (opcional)</label
-                        >
+                        <label for="patient-create-dni">DNI/NIE ficticio</label>
                         <input
                           id="patient-create-dni"
                           type="text"
@@ -1112,13 +1199,23 @@
                     </div>
                     <div class="field field-full">
                       <label for="patient-birth_date"
-                        >Fecha de nacimiento ficticia (opcional)</label
+                        >Fecha de nacimiento ficticia</label
                       ><input
                         id="patient-birth_date"
                         type="date"
                         maxlength="10"
                         autocomplete="off"
                       />
+                    </div>
+                    <div class="field">
+                      <label for="patient-sex">Sexo</label
+                      ><select id="patient-sex">
+                        <option value="">Sin registrar</option>
+                        <option value="female">Femenino</option>
+                        <option value="male">Masculino</option>
+                        <option value="intersex">Intersexual</option>
+                        <option value="not_specified">No consta</option>
+                      </select>
                     </div>
                     <div class="field">
                       <label for="patient-phone"
@@ -1141,9 +1238,7 @@
                       />
                     </div>
                     <div class="field">
-                      <label for="patient-dni"
-                        >DNI/NIE ficticio (opcional)</label
-                      >
+                      <label for="patient-dni">DNI/NIE ficticio</label>
                       <input
                         id="patient-dni"
                         type="text"
@@ -1225,6 +1320,35 @@
                         maxlength="2000"
                       ></textarea>
                     </div>
+                    <div class="field field-full">
+                      <label for="patient-treatment_plan"
+                        >Plan de tratamiento</label
+                      ><textarea
+                        id="patient-treatment_plan"
+                        rows="5"
+                        maxlength="8000"
+                      ></textarea>
+                    </div>
+                    <fieldset id="patient-discharge-fields" class="fields-grid">
+                      <legend>Alta clínica</legend>
+                      <div class="field field-full">
+                        <label for="patient-discharge_date">Fecha de alta</label
+                        ><input id="patient-discharge_date" type="date" />
+                      </div>
+                      <div class="field field-full">
+                        <label for="patient-discharge_summary"
+                          >Motivo de alta, estado y recomendaciones</label
+                        ><textarea
+                          id="patient-discharge_summary"
+                          rows="5"
+                          maxlength="4000"
+                        ></textarea>
+                      </div>
+                      <p>
+                        El alta clínica se conserva en el historial. El archivo
+                        administrativo de la ficha se gestiona por separado.
+                      </p>
+                    </fieldset>
                     <button type="submit" class="field-full">
                       Guardar ficha ficticia
                     </button>

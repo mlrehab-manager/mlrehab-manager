@@ -48,7 +48,8 @@ export function setDataMode(next) {
     const input = document.getElementById("patient-create-" + field);
     input.disabled = !isClinicalMode();
     input.required =
-      isClinicalMode() && ["given_name", "family_name"].includes(field);
+      isClinicalMode() &&
+      ["given_name", "family_name", "birth_date", "dni"].includes(field);
     document.getElementById("patient-" + field).required =
       isClinicalMode() && ["given_name", "family_name"].includes(field);
   }

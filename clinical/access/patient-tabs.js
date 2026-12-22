@@ -8,6 +8,7 @@ const write = new Set([
   "clinical_patient_archive_test",
   "clinical_appointment_save_typed",
   "clinical_session_save_test",
+  "clinical_session_save_details",
   "clinical_payment_save",
   "clinical_consent_sign",
   "clinical_consent_revoke",
@@ -61,7 +62,11 @@ function allowed(record, name, args) {
     return args?.p_appointment_id === record.appointmentId;
   if (["clinical_payment_get", "clinical_payment_save"].includes(name))
     return args?.p_appointment_id === record.appointmentId;
-  if (name === "clinical_session_save_test")
+  if (
+    ["clinical_session_save_test", "clinical_session_save_details"].includes(
+      name,
+    )
+  )
     return (
       args?.p_appointment_id === record.appointmentId &&
       args.p_id === record.sessionId
@@ -105,7 +110,11 @@ function scopedResult(record, name, result) {
   )
     record.day = localInput(data.starts_at).slice(0, 10);
   if (
-    ["clinical_session_get_test", "clinical_session_save_test"].includes(name)
+    [
+      "clinical_session_get_test",
+      "clinical_session_save_test",
+      "clinical_session_save_details",
+    ].includes(name)
   ) {
     if (
       data &&

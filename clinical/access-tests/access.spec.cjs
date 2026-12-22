@@ -333,7 +333,7 @@ async function mockAuth(
         sessions.find(
           (s) => s.appointment_id === request.postDataJSON().p_appointment_id,
         ) ?? null;
-    } else if (path === "/rest/v1/rpc/clinical_session_save_test") {
+    } else if (path === "/rest/v1/rpc/clinical_session_save_details") {
       const a = request.postDataJSON();
       if (["conflict", "unavailable"].includes(agendaMode)) {
         status = agendaMode === "conflict" ? 409 : 503;
@@ -352,6 +352,17 @@ async function mockAuth(
           evolution: a.p_evolution,
           passive: a.p_passive,
           exercise: a.p_exercise,
+          ...(a.p_details
+            ? {
+                details: {
+                  ...a.p_details,
+                  author: {
+                    name: configuration?.profile?.name || "",
+                    registration: configuration?.profile?.registration || "",
+                  },
+                },
+              }
+            : {}),
           revision: (old?.revision ?? 0) + 1,
         };
         if (old) Object.assign(old, body);
@@ -361,7 +372,7 @@ async function mockAuth(
           appt.revision++;
         }
       }
-    } else if (path === "/rest/v1/rpc/clinical_patient_register") {
+    } else if (path === "/rest/v1/rpc/clinical_patient_register_complete") {
       const a = request.postDataJSON();
       let row = patients.find((p) => p.id === a.p_request_id);
       const repeated = Boolean(row);
@@ -1383,7 +1394,7 @@ test("pending session response cannot restore private text after automatic logou
   let requested;
   const started = new Promise((resolve) => (requested = resolve));
   await owner(page).route(
-    "**/rpc/clinical_session_save_test",
+    "**/rpc/clinical_session_save_details",
     async (route) => {
       requested();
       await held;
@@ -2227,13 +2238,14 @@ async function createClinicalPatient(page, birth = "1990-01-02", contact = {}) {
     given_name: "Persona",
     family_name: "Sintética",
     birth_date: birth,
+    dni: "12345678Z",
     phone: "",
     email: "synthetic@example.invalid",
     ...contact,
   }))
     await page.locator("#patient-create-" + field).fill(value);
   const response = page.waitForResponse(
-    "**/rest/v1/rpc/clinical_patient_register",
+    "**/rest/v1/rpc/clinical_patient_register_complete",
   );
   await page.locator("#patient-create-form button[type=submit]").click();
   await response;
@@ -2285,6 +2297,7 @@ test("patient birth date and phone stay separate on intake and editing at iPad w
   await checkLayout("patient-create-");
   await page.locator("#patient-create-given_name").fill("Persona");
   await page.locator("#patient-create-family_name").fill("Sintética");
+  await page.locator("#patient-create-dni").fill("12345678Z");
   await page.locator("#patient-create-identity").screenshot({
     path: testInfo.outputPath("patient-intake-date-phone.png"),
   });
@@ -2315,9 +2328,7 @@ test("patient contact fields save on creation and remain after editing in a new 
     fullPage: true,
   });
   await expect(
-    page
-      .locator("#patient-form")
-      .getByLabel("DNI/NIE (opcional)", { exact: true }),
+    page.locator("#patient-form").getByLabel("DNI/NIE", { exact: true }),
   ).toBeVisible();
   await expect(parent.locator("#patient-list")).not.toContainText("12345678Z");
   await page.locator("#patient-address").fill("  Otra calle  2 ");
@@ -2349,14 +2360,14 @@ test("patient contact fields save on creation and remain after editing in a new 
   );
 });
 
-test("patient contact fields stay optional and invalid identification keeps the draft without a write", async ({
+test("patient contact keeps address optional and invalid identification keeps the draft without a write", async ({
   page,
 }) => {
   const calls = await mockAuth(page, { dataMode: "clinical" });
   await authorized(page);
   page = await createClinicalPatient(page);
   await expect(page.locator("#patient-address")).toHaveValue("");
-  await expect(page.locator("#patient-dni")).toHaveValue("");
+  await expect(page.locator("#patient-dni")).toHaveValue("12345678Z");
   await page.locator("#patient-address").fill("Calle de Ejemplo 1");
   await page.locator("#patient-dni").fill("12/");
   await page.locator("#patient-form button[type=submit]").click();
@@ -2402,7 +2413,7 @@ test("verified clinical mode registers identities, supports namesakes and includ
     calls.some((c) => c.path.endsWith("/clinical_patient_create_test")),
   ).toBe(false);
   expect(
-    calls.filter((c) => c.path.endsWith("/clinical_patient_register")),
+    calls.filter((c) => c.path.endsWith("/clinical_patient_register_complete")),
   ).toHaveLength(2);
 });
 test("uncertain clinical registration retries the same request without duplicating the chart", async ({
@@ -2423,7 +2434,7 @@ test("uncertain clinical registration retries the same request without duplicati
   await expect(page.locator("#patient-name")).toHaveText("Persona Sintética");
   await expect(owner(page).locator("#patient-list button")).toHaveCount(1);
   const ids = calls
-    .filter((c) => c.path.endsWith("/clinical_patient_register"))
+    .filter((c) => c.path.endsWith("/clinical_patient_register_complete"))
     .map((c) => JSON.parse(c.postBody).p_request_id);
   expect(ids).toHaveLength(2);
   expect(ids[0]).toBe(ids[1]);
@@ -2500,9 +2511,9 @@ test("test mode can rehearse identity fields without becoming clinical or changi
   await page.locator("#patient-refresh").click();
   await expect(page.locator("#patient-given_name")).toHaveValue("Persona");
   await expect(page.locator("#patient-name")).toHaveText(original);
-  expect(calls.some((c) => c.path.endsWith("/clinical_patient_register"))).toBe(
-    false,
-  );
+  expect(
+    calls.some((c) => c.path.endsWith("/clinical_patient_register_complete")),
+  ).toBe(false);
   await expect(page.locator("#patient-create-identity")).toBeHidden();
 });
 
@@ -3858,12 +3869,12 @@ test("calendar browser tab saves treatment before closing and keeps the main wee
     "Ejercicio de prueba",
   );
   const writes = calls.filter((c) =>
-    c.path.endsWith("/clinical_session_save_test"),
+    c.path.endsWith("/clinical_session_save_details"),
   );
   expect(writes).toHaveLength(1);
   await returnPatientToDirectory(reopened, "#agenda-finish");
   expect(
-    calls.filter((c) => c.path.endsWith("/clinical_session_save_test")),
+    calls.filter((c) => c.path.endsWith("/clinical_session_save_details")),
   ).toHaveLength(1);
 });
 
@@ -4064,7 +4075,7 @@ test("calendar browser tab keeps text typed during save and closes only after th
     requested = resolve;
   });
   await page.route(
-    "**/rpc/clinical_session_save_test",
+    "**/rpc/clinical_session_save_details",
     async (route) => {
       requested();
       await held;
@@ -4104,7 +4115,7 @@ test("calendar browser tab pending session still blocks backups if the treatment
     requested = resolve;
   });
   await page.route(
-    "**/rpc/clinical_session_save_test",
+    "**/rpc/clinical_session_save_details",
     async (route) => {
       requested();
       await held;
@@ -4818,6 +4829,9 @@ async function mockBillingDatabase(page, { loseFirstIssue = false } = {}) {
     "clinical_session_get_test",
     "clinical_appointment_save_typed",
     "clinical_session_save_test",
+    "clinical_session_save_details",
+    "clinical_patient_register_complete",
+    "clinical_patient_save_fields_test",
   ]);
   const writes = [];
   let lost = false;
@@ -5011,6 +5025,133 @@ test("monthly billing saves editable cash and Bizum payments and issues one chos
     await expect(page.locator("#billing-nif")).toHaveValue("");
     await expect(page.locator("#billing-invoices")).toHaveText("");
     await expect(page.locator("#billing-pdf-preview")).toBeEmpty();
+  } finally {
+    await fixture.db.db.close();
+  }
+});
+
+test("clinical record details preserve sex, plan, discharge, incidents, needling and automatic professional identity", async ({
+  page,
+}, testInfo) => {
+  test.setTimeout(90000);
+  const fixture = await mockBillingDatabase(page);
+  try {
+    await authorized(page);
+    page = await navigate(page, "patients");
+    await page.locator("#patient-new").click();
+    await expect(page.locator("#patient-create-birth_date")).toHaveJSProperty(
+      "required",
+      true,
+    );
+    await expect(page.locator("#patient-create-dni")).toHaveJSProperty(
+      "required",
+      true,
+    );
+    await page.locator("#patient-create-given_name").fill("NuevoRegistro");
+    await page.locator("#patient-create-family_name").fill("Sintético");
+    await page.locator("#patient-create-form button[type=submit]").click();
+    await expect(page.locator("#patient-create-form")).toBeVisible();
+    await page.locator("#patient-create-birth_date").fill("1992-01-02");
+    await page.locator("#patient-create-dni").fill("87654321X");
+    await page.locator("#patient-create-sex").selectOption("female");
+    await page.locator("#patient-create-form button[type=submit]").click();
+    await expect(page.locator("#patient-create-form")).toBeHidden();
+    const opening = page.waitForEvent("popup");
+    await page
+      .locator("#patient-list button")
+      .filter({ hasText: "NuevoRegistro" })
+      .click();
+    let child = await opening;
+    owners.set(child, page);
+    await expect(child.locator("#patient-sex")).toHaveValue("female");
+    await expect(
+      child.locator('label[for="patient-birth_date"]'),
+    ).not.toContainText("opcional");
+    await expect(child.locator('label[for="patient-dni"]')).not.toContainText(
+      "opcional",
+    );
+    await child
+      .locator("#patient-treatment_plan")
+      .fill("Plan de tratamiento sintético conservado");
+    await child.locator("#patient-discharge_date").fill("2026-11-21");
+    await child
+      .locator("#patient-discharge_summary")
+      .fill("Alta sintética con motivo, estado y recomendaciones");
+    await returnPatientToDirectory(child, "#patient-finish");
+    const reopening = page.waitForEvent("popup");
+    await page
+      .locator("#patient-list button")
+      .filter({ hasText: "NuevoRegistro" })
+      .click();
+    child = await reopening;
+    owners.set(child, page);
+    await expect(child.locator("#patient-treatment_plan")).toHaveValue(
+      "Plan de tratamiento sintético conservado",
+    );
+    await expect(child.locator("#patient-discharge_date")).toHaveValue(
+      "2026-11-21",
+    );
+    await expect(child.locator("#patient-discharge_summary")).toHaveValue(
+      "Alta sintética con motivo, estado y recomendaciones",
+    );
+    await child.locator("#patient-form").screenshot({
+      path: testInfo.outputPath("patient-clinical-details.png"),
+    });
+    await returnPatientToDirectory(child, "#patient-back");
+    expect(
+      (await fixture.call("clinical_patient_get", { p_id: fixture.patient.id }))
+        .payload.birth_date,
+    ).toBe("");
+    page = await navigate(page, "agenda");
+    await page.locator("#agenda-date").fill("2026-11-20");
+    await page.locator("#agenda-load").click();
+    const appointment = () =>
+      page.locator(
+        '#agenda-calendar td[data-date="2026-11-18"][data-hour="20"] .agenda-event',
+      );
+    child = await openAgendaTab(page, appointment());
+    await expect(child.locator("#session-record-identity")).toContainText(
+      "Fecha del servicio:",
+    );
+    await expect(child.locator("#session-record-identity")).toContainText(
+      "Profesional:",
+    );
+    await child
+      .locator("#session-incidents")
+      .fill("Incidencia sintética registrada");
+    await child.locator("#session-needling-details summary").click();
+    for (const [field, value] of Object.entries({
+      "epi-area": "Zona EPI sintética",
+      "epi-parameters": "Parámetros EPI sintéticos",
+      "epi-needles": "2",
+      "dry_needling-area": "Zona punción sintética",
+      "dry_needling-parameters": "Parámetros punción sintéticos",
+      "dry_needling-needles": "1",
+    }))
+      await child.locator("#session-" + field).fill(value);
+    await returnPatientToDirectory(child, "#agenda-finish");
+    child = await openAgendaTab(page, appointment());
+    await expect(child.locator("#session-incidents")).toHaveValue(
+      "Incidencia sintética registrada",
+    );
+    await child.locator("#session-needling-details summary").click();
+    await expect(child.locator("#session-epi-area")).toHaveValue(
+      "Zona EPI sintética",
+    );
+    await expect(child.locator("#session-epi-parameters")).toHaveValue(
+      "Parámetros EPI sintéticos",
+    );
+    await expect(child.locator("#session-epi-needles")).toHaveValue("2");
+    await expect(child.locator("#session-dry_needling-needles")).toHaveValue(
+      "1",
+    );
+    await child.locator("#session-form").screenshot({
+      path: testInfo.outputPath("session-procedure-details.png"),
+    });
+    await page.locator("#logout").click();
+    await expect(child.locator("#session-incidents")).toHaveValue("");
+    await expect(child.locator("#session-epi-area")).toHaveValue("");
+    await expect(child.locator("#session-record-identity")).toHaveText("");
   } finally {
     await fixture.db.db.close();
   }

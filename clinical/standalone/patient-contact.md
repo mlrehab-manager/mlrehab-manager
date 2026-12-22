@@ -2,6 +2,8 @@
 
 El alta y la ficha permiten guardar domicilio y DNI/NIE como datos opcionales. Se conservan con las revisiones del paciente y en las copias cifradas. No se incluyen en el listado de pacientes ni en la dirección de las pestañas. El domicilio admite hasta 500 caracteres. El identificador se guarda en mayúsculas, sin espacios o guiones, con entre 3 y 20 letras o números cuando se proporciona; no se presenta esa comprobación como una verificación de identidad.
 
+La ampliación de [historia clínica](clinical-record-details.md) exige fecha de nacimiento y DNI/NIE para las nuevas altas clínicas. El domicilio sigue siendo opcional y las fichas anteriores conservan la compatibilidad descrita aquí.
+
 La interfaz programa las citas nuevas y los cambios de hora con 60 minutos, usando ese valor en la petición de guardado. La duración deja de ser un campo editable. Las citas anteriores conservan su duración al consultarlas o cancelarlas, y la cancelación mantiene su intervalo en el historial. Al reprogramarlas se usa una hora y se comprueba el solapamiento completo. El protocolo anterior del servidor se conserva para compatibilidad con los registros y las versiones anteriores.
 
 ## Actualización
