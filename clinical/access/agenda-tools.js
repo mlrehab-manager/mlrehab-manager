@@ -3,6 +3,12 @@ import { visitType } from "../records/visit-types.mjs";
 import { installAgendaActions } from "./agenda-actions.js";
 import { installPaymentTools } from "./payment-tools.js";
 import {
+  emptySessionDetails,
+  readSessionDetails,
+  needleCount,
+} from "../records/session-details.mjs";
+import { remotePractice, practicePart } from "./practice-configuration.js";
+import {
   HOURS,
   dayShift,
   mondayOf,
@@ -34,7 +40,54 @@ function clearPatientSearch() {
 }
 const savedMinutes = (row) =>
   Math.round((Date.parse(row.ends_at) - Date.parse(row.starts_at)) / 60000);
-const sessionFields = ["evolution", "passive", "exercise"];
+const sessionFields = [
+  "evolution",
+  "passive",
+  "exercise",
+  "incidents",
+  "epi-area",
+  "epi-parameters",
+  "epi-needles",
+  "dry_needling-area",
+  "dry_needling-parameters",
+  "dry_needling-needles",
+];
+function clearSessionFields() {
+  sessionFields.forEach((f) => {
+    $(`session-${f}`).value = "";
+  });
+  $("session-record-identity").textContent = "";
+  $("session-needling-details").open = false;
+}
+function fillSessionFields(row) {
+  const details = row?.details
+    ? readSessionDetails(row.details)
+    : emptySessionDetails();
+  for (const key of ["evolution", "passive", "exercise"])
+    $(`session-${key}`).value = row?.[key] ?? "";
+  $("session-incidents").value = details.incidents;
+  for (const key of ["epi", "dry_needling"])
+    for (const field of ["area", "parameters", "needles"])
+      $(`session-${key}-${field}`).value = details[key][field] ?? "";
+}
+function detailsFromValues(values) {
+  return readSessionDetails(
+    {
+      incidents: values.incidents,
+      ...Object.fromEntries(
+        ["epi", "dry_needling"].map((key) => [
+          key,
+          {
+            area: values[`${key}-area`],
+            parameters: values[`${key}-parameters`],
+            needles: needleCount(values[`${key}-needles`]),
+          },
+        ]),
+      ),
+    },
+    false,
+  );
+}
 let appointment = null,
   session = null,
   appointmentBaseline = null,
@@ -95,7 +148,7 @@ export function clearAgendaData() {
   $("appointment-minutes").value = String(APPOINTMENT_MINUTES);
   $("appointment-status").value = "scheduled";
   $("appointment-visit-type").value = "follow_up";
-  sessionFields.forEach((f) => ($(`session-${f}`).value = ""));
+  clearSessionFields();
   clearExercisePicker();
   clearCalendarDialogs();
   repaintCalendar();
@@ -131,6 +184,24 @@ export function installAgendaTools({
       !$("session-fields").disabled,
     message,
   });
+  async function showSessionIdentity(row, saved, current) {
+    let author = saved?.details?.author;
+    if (!author?.name && remotePractice) {
+      try {
+        author = (await practicePart(client, "profile")).value;
+      } catch {
+        author = null;
+      }
+    }
+    if (!current()) return;
+    const date = new Intl.DateTimeFormat("es-ES", {
+      timeZone: "Europe/Madrid",
+      dateStyle: "medium",
+      timeStyle: "short",
+    }).format(new Date(row.starts_at));
+    $("session-record-identity").textContent =
+      `Fecha del servicio: ${date} · Profesional: ${author?.name || saved?.clinician_id || row.clinician_id}${author?.registration ? " · Colegiado " + author.registration : ""}${saved?.created_at ? " · Registro: " + new Intl.DateTimeFormat("es-ES", { timeZone: "Europe/Madrid", dateStyle: "medium", timeStyle: "short" }).format(new Date(saved.created_at)) : ""}`;
+  }
   function fail(error, save = false) {
     if (["42501", "PGRST301", "PGRST303"].includes(error?.code)) {
       clearAgendaData();
@@ -306,7 +377,7 @@ export function installAgendaTools({
     clearPatientSearch();
     $("agenda-editor").hidden = true;
     $("session-form").hidden = true;
-    sessionFields.forEach((f) => ($(`session-${f}`).value = ""));
+    clearSessionFields();
     clearExercisePicker();
   }
   function requestWeek(day) {
@@ -395,8 +466,10 @@ export function installAgendaTools({
       await paymentTools.load(row, isCurrent);
       if (!isCurrent()) return;
       session = data;
-      sessionFields.forEach((f) => ($(`session-${f}`).value = data?.[f] ?? ""));
+      fillSessionFields(data);
       sessionBaseline = sessionValues();
+      await showSessionIdentity(row, data, isCurrent);
+      if (!isCurrent()) return;
       $("session-form").hidden = false;
       $("session-state").textContent = row.patient_archived
         ? "Paciente archivado: solo lectura."
@@ -632,11 +705,13 @@ export function installAgendaTools({
       if (!isCurrent()) return;
       if (!preserveSessionDraft) {
         session = null;
-        sessionFields.forEach((f) => ($(`session-${f}`).value = ""));
+        clearSessionFields();
         clearExercisePicker();
         sessionBaseline = sessionValues();
       }
       $("session-form").hidden = false;
+      await showSessionIdentity(appointment, null, isCurrent);
+      if (!isCurrent()) return;
       $("session-state").textContent =
         data.status === "cancelled"
           ? "Cita cancelada: no admite registrar sesión."
@@ -669,13 +744,21 @@ export function installAgendaTools({
     }
     const sent = sessionValues(),
       previous = session;
-    const { data, error } = await client.rpc("clinical_session_save_test", {
+    let details;
+    try {
+      details = detailsFromValues(sent);
+    } catch (error) {
+      message(error.message);
+      return;
+    }
+    const { data, error } = await client.rpc("clinical_session_save_details", {
       p_id: previous?.id ?? null,
       p_expected_revision: previous?.revision ?? null,
       p_appointment_id: appointment.id,
       p_evolution: sent.evolution,
       p_passive: sent.passive,
       p_exercise: sent.exercise,
+      p_details: details,
     });
     if (!isCurrent()) return;
     if (error) {
@@ -692,6 +775,8 @@ export function installAgendaTools({
     }
     session = data;
     sessionBaseline = sent;
+    await showSessionIdentity(appointment, data, isCurrent);
+    if (!isCurrent()) return;
     appointment = {
       ...appointment,
       status: "completed",

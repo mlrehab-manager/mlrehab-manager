@@ -716,10 +716,30 @@ body.is-appointment-tab #agenda-title + p {
   min-width: 0;
 }
 #patient-create-birth_date,
-#patient-birth_date {
+#patient-birth_date,
+#patient-discharge_date {
   display: block;
   min-width: 0;
   max-width: 100%;
+}
+#session-needling-details {
+  margin: 20px 0;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+#session-needling-details > summary {
+  cursor: pointer;
+  min-height: 48px;
+  font-weight: 600;
+}
+#session-needling-details > fieldset {
+  margin-top: 16px;
+}
+#session-record-identity {
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: #5c5953;
 }
 #appointment-payment-panel {
   margin: 20px 0;

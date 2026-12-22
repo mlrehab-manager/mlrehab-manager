@@ -1,4 +1,9 @@
-import { validateClinicalPatient } from "../records/identity.mjs";
+import {
+  validateClinicalPatient,
+  validClinicalDay,
+  SEX_VALUES,
+} from "../records/identity.mjs";
+import { readSessionDetails } from "../records/session-details.mjs";
 import { VISIT_TYPES } from "../records/visit-types.mjs";
 import { MAX_PLAINTEXT_BYTES } from "./crypto.mjs";
 import {
@@ -87,11 +92,21 @@ function payload(value, version) {
     for (const [field, max] of [
       ["reason", 2000],
       ["precautions", 4000],
+      ["treatment_plan", 8000],
+      ["discharge_summary", 4000],
+      ["discharge_date", 10],
     ])
       if (Object.hasOwn(parsed, field))
         requireValue(
           typeof parsed[field] === "string" && [...parsed[field]].length <= max,
         );
+  if (version >= 5 && Object.hasOwn(parsed, "sex"))
+    requireValue(
+      typeof parsed.sex === "string" &&
+        (!parsed.sex || SEX_VALUES.includes(parsed.sex)),
+    );
+  if (version >= 5 && parsed.discharge_date)
+    requireValue(validClinicalDay(parsed.discharge_date));
   if (parsed.fixture === "patient-workflow-v1") {
     requireValue(
       typeof parsed.alias === "string" &&
@@ -445,6 +460,11 @@ function readAgenda(snapshot, patients) {
         snapshot.version >= 5 && VISIT_TYPES.includes(row.visit_type),
       );
       expected.push("visit_type");
+    }
+    if (kind === "session" && Object.hasOwn(row, "details")) {
+      requireValue(snapshot.version >= 5);
+      readSessionDetails(row.details);
+      expected.push("details");
     }
     requireValue(
       keys(row, expected) &&

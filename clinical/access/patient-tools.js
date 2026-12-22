@@ -1,16 +1,11 @@
 import { isClinicalMode } from "./data-mode.js";
-import { IDENTITY_FIELDS, normalizeIdentity } from "../records/identity.mjs";
+import {
+  IDENTITY_FIELDS,
+  NOTE_FIELDS,
+  normalizeIdentity,
+} from "../records/identity.mjs";
 const $ = (id) => document.getElementById(id);
-const fields = [
-  ...IDENTITY_FIELDS,
-  "reason",
-  "precautions",
-  "history",
-  "exam",
-  "diagnosis",
-  "goals",
-  "alias",
-];
+const fields = [...IDENTITY_FIELDS, ...NOTE_FIELDS, "alias"];
 let selected = null,
   baseline = null,
   patients = [],
@@ -331,7 +326,7 @@ export function installPatientTools({
               ),
             );
           if (identity)
-            for (const key of ["address", "dni"])
+            for (const key of ["address", "dni", "sex"])
               if (!identity[key]) delete identity[key];
         } catch (error) {
           message(error.message);
@@ -339,7 +334,7 @@ export function installPatientTools({
         }
         const { data, error } = await client.rpc(
           isClinicalMode()
-            ? "clinical_patient_register"
+            ? "clinical_patient_register_complete"
             : "clinical_patient_create_test",
           isClinicalMode()
             ? { p_identity: identity, p_request_id: id }

@@ -256,11 +256,11 @@ test("public wrappers are invoker-only and privileged implementations stay in th
   );
   assert.equal(
     result.rows.filter((row) => row.nspname === "public").length,
-    10,
+    11,
   );
   assert.equal(
     result.rows.filter((row) => row.nspname === "clinical_private").length,
-    10,
+    11,
   );
   for (const row of result.rows)
     assert.equal(row.prosecdef, row.nspname === "clinical_private");

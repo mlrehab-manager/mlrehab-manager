@@ -36,6 +36,9 @@ export async function restoreEncryptedToSandbox(encrypted, password) {
         create table appointment_versions(appointment_id uuid references appointments(id),revision integer check(revision>0),payload jsonb not null,created_at timestamptz not null,primary key(appointment_id,revision));
         create table clinical_sessions(id uuid primary key,clinician_id uuid not null,patient_id uuid not null references patients(id),appointment_id uuid not null unique references appointments(id),evolution text not null,passive text not null,exercise text not null,revision integer not null check(revision>0),created_at timestamptz not null,updated_at timestamptz not null);
         create table session_versions(session_id uuid references clinical_sessions(id),revision integer check(revision>0),payload jsonb not null,created_at timestamptz not null,primary key(session_id,revision));`);
+      await db.exec(
+        "alter table clinical_sessions add column details jsonb not null default '{}'::jsonb",
+      );
       for (const a of source.appointments)
         await db.query(
           "insert into appointments values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)",
@@ -59,7 +62,7 @@ export async function restoreEncryptedToSandbox(encrypted, password) {
         );
       for (const s of source.sessions)
         await db.query(
-          "insert into clinical_sessions values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)",
+          "insert into clinical_sessions values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11::jsonb)",
           [
             s.id,
             s.clinician_id,
@@ -71,6 +74,7 @@ export async function restoreEncryptedToSandbox(encrypted, password) {
             s.revision,
             s.created_at,
             s.updated_at,
+            JSON.stringify(s.details ?? {}),
           ],
         );
       for (const v of source.session_versions)
@@ -183,7 +187,7 @@ export async function restoreEncryptedToSandbox(encrypted, password) {
         .join(",");
       return (
         await db.query(
-          `select (jsonb_build_object(${projection})${table === "appointments" ? " || case when visit_type='unclassified' then '{}'::jsonb else jsonb_build_object('visit_type',visit_type) end" : ""}) as record from ${table} order by ${order}`,
+          `select (jsonb_build_object(${projection})${table === "appointments" ? " || case when visit_type='unclassified' then '{}'::jsonb else jsonb_build_object('visit_type',visit_type) end" : table === "clinical_sessions" ? " || case when details='{}'::jsonb then '{}'::jsonb else jsonb_build_object('details',details) end" : ""}) as record from ${table} order by ${order}`,
         )
       ).rows.map((r) => r.record);
     }
