@@ -111,6 +111,9 @@ export function readBillingProfile(profile) {
       "registration",
       "series",
       ...(profile && Object.hasOwn(profile, "numbering") ? ["numbering"] : []),
+      ...(profile && Object.hasOwn(profile, "invoice_layout")
+        ? ["invoice_layout"]
+        : []),
     ]),
   );
   for (const [field, max] of [
@@ -135,6 +138,8 @@ export function readBillingProfile(profile) {
         profile.numbering.first >= 1 &&
         profile.numbering.first <= 999999,
     );
+  if (Object.hasOwn(profile, "invoice_layout"))
+    billingEnsure(profile.invoice_layout === "table-v1");
   return profile;
 }
 export function invoiceNumber(series, year, sequence, continuous = false) {
@@ -236,7 +241,10 @@ export function readInvoice(value, { preview = false } = {}) {
         validDay(line.service_on) &&
         line.service_on <= value.issued_on &&
         line.service_on.startsWith(value.period + "-") &&
-        line.description === "Fisioterapia asistencial" &&
+        line.description ===
+          (value.issuer.invoice_layout === "table-v1"
+            ? "Sesión de fisioterapia a domicilio"
+            : "Fisioterapia asistencial") &&
         line.quantity === 1 &&
         validCents(Math.abs(line.amount_cents)) &&
         (value.kind === "credit"

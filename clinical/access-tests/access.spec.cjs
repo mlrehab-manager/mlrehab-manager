@@ -4817,6 +4817,7 @@ async function mockBillingDatabase(page, { loseFirstIssue = false } = {}) {
     "clinical_payment_save",
     "clinical_billing_settings_get",
     "clinical_billing_continuation_get",
+    "clinical_billing_document_get",
     "clinical_billing_settings_save",
     "clinical_billing_month",
     "clinical_invoice_preview",
@@ -4983,7 +4984,7 @@ test("monthly billing saves editable cash and Bizum payments and issues one chos
     );
     await expect(page.locator("#billing-pdf-preview canvas")).toHaveCount(1);
     await expect(page.locator("#billing-pdf-preview .sr-only")).toContainText(
-      "Fisioterapia asistencial",
+      "Sesión de fisioterapia a domicilio",
     );
     await page.screenshot({
       path: testInfo.outputPath("monthly-billing.png"),

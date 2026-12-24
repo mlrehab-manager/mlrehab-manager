@@ -3,6 +3,7 @@ import { readFile, writeFile, mkdir, copyFile, rm } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { buildConsents } from "./build-consents.mjs";
 import { buildPatientInformation } from "./build-patient-information.mjs";
+import { INVOICE_FONT_FILES } from "../records/invoice-fonts.mjs";
 
 const origin = process.env.MLREHAB_ACCESS_ORIGIN;
 const url = process.env.MLREHAB_SUPABASE_URL;
@@ -152,6 +153,23 @@ for (const name of ["NotoSans-Regular.ttf", "FONT-LICENSE.txt"])
     new URL(`./consent-assets/${name}`, import.meta.url),
     new URL(name, out),
   );
+for (const name of Object.values(INVOICE_FONT_FILES))
+  await copyFile(
+    new URL(`./invoice-assets/${name}`, import.meta.url),
+    new URL(name, out),
+  );
+await writeFile(
+  new URL("FONT-LICENSE.txt", out),
+  (await readFile(
+    new URL("./consent-assets/FONT-LICENSE.txt", import.meta.url),
+    "utf8",
+  )) +
+    "\n\n--- Liberation invoice fonts ---\n\n" +
+    (await readFile(
+      new URL("./invoice-assets/FONT-LICENSE.txt", import.meta.url),
+      "utf8",
+    )),
+);
 // Hosting must actually serve these HTTP headers; the meta CSP cannot prevent framing.
 await writeFile(
   new URL("_headers", out),
