@@ -5,6 +5,7 @@ import {
   readInvoice,
 } from "../records/billing.mjs";
 import { invoicePdf } from "../records/invoice-pdf.mjs";
+import { INVOICE_FONT_FILES } from "../records/invoice-fonts.mjs";
 import { hash } from "../records/consents.mjs";
 import { isClinicalMode } from "./data-mode.js";
 import { getDocument, GlobalWorkerOptions } from "pdfjs-dist";
@@ -32,6 +33,7 @@ function download(bytes, filename) {
 export function installBillingTools({ client, run, isAuthorized, message }) {
   let settings = null,
     numbering = null,
+    invoiceLayout = null,
     nextNumber = null,
     settingsBaseline = null,
     loadedMonth = null,
@@ -45,12 +47,14 @@ export function installBillingTools({ client, run, isAuthorized, message }) {
     pendingCredit = null,
     creditTarget = null,
     epoch = 0,
-    fontBytes = null;
+    fontBytes = null,
+    tableFonts = null;
   const profile = () => ({
     ...Object.fromEntries(
       fields.map((key) => [key, $(`billing-${key}`).value.trim()]),
     ),
     ...(numbering ? { numbering } : {}),
+    ...(invoiceLayout ? { invoice_layout: invoiceLayout } : {}),
   });
   const settingsDirty = () =>
     settingsBaseline !== null && JSON.stringify(profile()) !== settingsBaseline;
@@ -146,6 +150,7 @@ export function installBillingTools({ client, run, isAuthorized, message }) {
     invalidatePreview();
     settings =
       numbering =
+      invoiceLayout =
       nextNumber =
       settingsBaseline =
       loadedMonth =
@@ -212,9 +217,23 @@ export function installBillingTools({ client, run, isAuthorized, message }) {
     return fontBytes;
   }
   async function pdf(payload, isPreview = false) {
+    if (payload.issuer.invoice_layout === "table-v1" && !tableFonts)
+      tableFonts = Object.fromEntries(
+        await Promise.all(
+          Object.entries(INVOICE_FONT_FILES).map(async ([name, file]) => {
+            const response = await fetch(new URL(`./${file}`, location.href));
+            if (!response.ok)
+              throw new Error(
+                "No se han podido cargar las fuentes de la factura.",
+              );
+            return [name, new Uint8Array(await response.arrayBuffer())];
+          }),
+        ),
+      );
     return invoicePdf(payload, await font(), {
       preview: isPreview,
       test: !isClinicalMode(),
+      tableFonts,
     });
   }
   async function checkedInvoice(row) {
@@ -316,13 +335,14 @@ export function installBillingTools({ client, run, isAuthorized, message }) {
     const attempt = epoch;
     invalidatePreview();
     try {
-      const config = await rpc("clinical_billing_continuation_get");
+      const config = await rpc("clinical_billing_document_get");
       if (!currentCheck(attempt, current)) return;
       settings = config.settings;
       const values = settings
         ? JSON.parse(settings.payload_json)
         : { ...config.defaults, nif: "" };
       numbering = values.numbering ?? null;
+      invoiceLayout = values.invoice_layout ?? null;
       nextNumber = config.next_number ?? null;
       for (const key of fields) $(`billing-${key}`).value = values[key] || "";
       settingsBaseline = JSON.stringify(profile());
