@@ -110,6 +110,7 @@ export function readBillingProfile(profile) {
       "email",
       "registration",
       "series",
+      ...(profile && Object.hasOwn(profile, "numbering") ? ["numbering"] : []),
     ]),
   );
   for (const [field, max] of [
@@ -126,7 +127,30 @@ export function readBillingProfile(profile) {
       /^\S+@\S+\.\S+$/u.test(profile.email) &&
       /^[A-Z][A-Z0-9-]{1,11}$/u.test(profile.series),
   );
+  if (Object.hasOwn(profile, "numbering"))
+    billingEnsure(
+      exact(profile.numbering, ["format", "first"]) &&
+        profile.numbering.format === "continuous" &&
+        Number.isInteger(profile.numbering.first) &&
+        profile.numbering.first >= 1 &&
+        profile.numbering.first <= 999999,
+    );
   return profile;
+}
+export function invoiceNumber(series, year, sequence, continuous = false) {
+  billingEnsure(
+    typeof series === "string" &&
+      /^[A-Z][A-Z0-9-]{1,15}$/u.test(series) &&
+      Number.isInteger(year) &&
+      year >= 2020 &&
+      year <= 2100 &&
+      Number.isInteger(sequence) &&
+      sequence >= 1 &&
+      sequence <= 999999,
+  );
+  return continuous
+    ? `${series}-${sequence}`
+    : `${series}-${year}-${String(sequence).padStart(6, "0")}`;
 }
 export function readInvoice(value, { preview = false } = {}) {
   billingEnsure(
@@ -157,12 +181,32 @@ export function readInvoice(value, { preview = false } = {}) {
       value.vat_exemption === VAT_EXEMPTION,
   );
   billingEnsure(
-    preview
-      ? value.number === null
-      : typeof value.number === "string" &&
-          /^[A-Z][A-Z0-9-]{1,15}-\d{4}-\d{6}$/u.test(value.number),
+    preview ? value.number === null : typeof value.number === "string",
   );
   readBillingProfile(value.issuer);
+  if (!preview) {
+    const series = value.issuer.series + (value.kind === "credit" ? "-R" : ""),
+      continuous = Boolean(value.issuer.numbering),
+      prefix = continuous
+        ? `${series}-`
+        : `${series}-${value.issued_on.slice(0, 4)}-`,
+      suffix = value.number.slice(prefix.length),
+      sequence = Number(suffix);
+    billingEnsure(
+      value.number.startsWith(prefix) &&
+        (continuous ? /^[1-9][0-9]{0,5}$/u : /^[0-9]{6}$/u).test(suffix) &&
+        value.number ===
+          invoiceNumber(
+            series,
+            Number(value.issued_on.slice(0, 4)),
+            sequence,
+            continuous,
+          ) &&
+        (!continuous ||
+          value.kind === "credit" ||
+          sequence >= value.issuer.numbering.first),
+    );
+  }
   billingEnsure(
     exact(value.recipient, ["name", "tax_id", "address"]) &&
       text(value.recipient.name, 180) &&

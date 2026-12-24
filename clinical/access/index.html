@@ -899,11 +899,10 @@
                       />
                     </div>
                     <div class="field">
-                      <label for="billing-series"
-                        >Serie exclusiva para MLREHAB</label
+                      <label for="billing-series">Serie de facturas</label
                       ><input
                         id="billing-series"
-                        value="MLR"
+                        value="P0"
                         minlength="2"
                         maxlength="12"
                         pattern="[A-Z][A-Z0-9-]{1,11}"
@@ -912,9 +911,9 @@
                       />
                     </div>
                     <p>
-                      Usa una serie que no emplees en otro programa. La
-                      numeración es correlativa por serie y año. Cada factura
-                      conserva los datos fiscales con los que se emitió.
+                      La numeración es correlativa y mantiene la secuencia al
+                      cambiar de año. Cada factura conserva su número y los
+                      datos fiscales con los que se emitió.
                     </p>
                     <p>
                       Fisioterapia asistencial exenta de IVA: artículo 20.Uno.3º
@@ -925,6 +924,7 @@
                   </fieldset>
                 </form>
               </details>
+              <p id="billing-next-number" aria-live="polite"></p>
               <div class="billing-toolbar">
                 <label for="billing-month">Mes de las sesiones</label
                 ><input id="billing-month" type="month" required /><button

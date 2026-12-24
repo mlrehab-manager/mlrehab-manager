@@ -5,6 +5,7 @@ import {
   billingEnsure as ensure,
   readBillingProfile,
   readInvoice,
+  invoiceNumber,
   validCents,
   validMethod,
 } from "../records/billing.mjs";
@@ -161,8 +162,15 @@ export function validateBillingSnapshot(s, legacy) {
         Number.isInteger(row.sequence) &&
         row.sequence >= 1 &&
         row.sequence <= 999999 &&
+        row.series ===
+          invoice.issuer.series + (row.kind === "credit" ? "-R" : "") &&
         invoice.number ===
-          `${row.series}-${row.year}-${String(row.sequence).padStart(6, "0")}` &&
+          invoiceNumber(
+            row.series,
+            row.year,
+            row.sequence,
+            Boolean(invoice.issuer.numbering),
+          ) &&
         invoice.issued_on.startsWith(String(row.year) + "-") &&
         !numbers.has(invoice.number),
     );

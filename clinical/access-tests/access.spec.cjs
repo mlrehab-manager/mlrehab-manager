@@ -4816,6 +4816,7 @@ async function mockBillingDatabase(page, { loseFirstIssue = false } = {}) {
     "clinical_payment_get",
     "clinical_payment_save",
     "clinical_billing_settings_get",
+    "clinical_billing_continuation_get",
     "clinical_billing_settings_save",
     "clinical_billing_month",
     "clinical_invoice_preview",
@@ -4928,13 +4929,16 @@ test("monthly billing saves editable cash and Bizum payments and issues one chos
     await page.locator("#billing-month").fill("2026-11");
     await page.locator("#billing-load").click();
     await expect(page.locator("#billing-patient option")).toHaveCount(2);
+    await expect(page.locator("#billing-next-number")).toHaveText(
+      "Próxima factura: P0-36",
+    );
     for (const [field, value] of Object.entries({
       name: "Profesional Sintético",
       nif: "12345678Z",
       address: "Calle de Ejemplo 1",
       email: "synthetic@example.invalid",
       registration: "0000",
-      series: "MLR",
+      series: "P0",
     }))
       await page.locator("#billing-" + field).fill(value);
     await page.locator("#billing-settings-form button").click();
@@ -4993,6 +4997,7 @@ test("monthly billing saves editable cash and Bizum payments and issues one chos
     const downloading = page.waitForEvent("download");
     await page.locator("#billing-issue").click();
     const downloaded = await downloading;
+    expect(downloaded.suggestedFilename()).toBe("MLREHAB-P0-36.pdf");
     const { PDFDocument } = await import("pdf-lib");
     expect(
       (
@@ -5000,6 +5005,9 @@ test("monthly billing saves editable cash and Bizum payments and issues one chos
       ).getPageCount(),
     ).toBe(1);
     await expect(page.locator("#status")).toContainText("emitida y guardada");
+    await expect(page.locator("#billing-next-number")).toHaveText(
+      "Próxima factura: P0-37",
+    );
     const requests = fixture.writes.filter(
       (c) => c.name === "clinical_invoice_issue",
     );
@@ -5007,6 +5015,7 @@ test("monthly billing saves editable cash and Bizum payments and issues one chos
     expect(requests[0].args.p_request_id).toBe(requests[1].args.p_request_id);
     expect(requests[0].data.id).toBe(requests[1].data.id);
     expect(JSON.parse(requests[1].data.payload_json).total_cents).toBe(7750);
+    expect(JSON.parse(requests[1].data.payload_json).number).toBe("P0-36");
     await expect(page.locator(".billing-session input:enabled")).toHaveCount(0);
     await page
       .locator("#billing-invoices button")
@@ -5020,6 +5029,9 @@ test("monthly billing saves editable cash and Bizum payments and issues one chos
       "Se conserva la factura original",
     );
     await expect(page.locator(".billing-invoice")).toHaveCount(2);
+    await expect(page.locator("#billing-next-number")).toHaveText(
+      "Próxima factura: P0-37",
+    );
     await expect(page.locator(".billing-session input:enabled")).toHaveCount(2);
     await page.locator("#logout").click();
     await expect(page.locator("#billing-nif")).toHaveValue("");
