@@ -31,6 +31,8 @@ function download(bytes, filename) {
 }
 export function installBillingTools({ client, run, isAuthorized, message }) {
   let settings = null,
+    numbering = null,
+    nextNumber = null,
     settingsBaseline = null,
     loadedMonth = null,
     sessions = [],
@@ -44,10 +46,12 @@ export function installBillingTools({ client, run, isAuthorized, message }) {
     creditTarget = null,
     epoch = 0,
     fontBytes = null;
-  const profile = () =>
-    Object.fromEntries(
+  const profile = () => ({
+    ...Object.fromEntries(
       fields.map((key) => [key, $(`billing-${key}`).value.trim()]),
-    );
+    ),
+    ...(numbering ? { numbering } : {}),
+  });
   const settingsDirty = () =>
     settingsBaseline !== null && JSON.stringify(profile()) !== settingsBaseline;
   const selected = () =>
@@ -131,11 +135,18 @@ export function installBillingTools({ client, run, isAuthorized, message }) {
     $("billing-total").textContent = selected().length
       ? `${selected().length} sesiones seleccionadas · Total: ${money(selected().reduce((sum, s) => sum + s.amount_cents, 0))}`
       : "Selecciona las sesiones que quieras facturar.";
+    $("billing-next-number").textContent = settingsDirty()
+      ? "Guarda los datos fiscales para confirmar el próximo número."
+      : nextNumber
+        ? `Próxima factura: ${nextNumber}`
+        : "";
   }
   function clear() {
     epoch++;
     invalidatePreview();
     settings =
+      numbering =
+      nextNumber =
       settingsBaseline =
       loadedMonth =
       pendingIssue =
@@ -305,12 +316,14 @@ export function installBillingTools({ client, run, isAuthorized, message }) {
     const attempt = epoch;
     invalidatePreview();
     try {
-      const config = await rpc("clinical_billing_settings_get");
+      const config = await rpc("clinical_billing_continuation_get");
       if (!currentCheck(attempt, current)) return;
       settings = config.settings;
       const values = settings
         ? JSON.parse(settings.payload_json)
-        : { ...config.defaults, nif: "", series: "MLR" };
+        : { ...config.defaults, nif: "" };
+      numbering = values.numbering ?? null;
+      nextNumber = config.next_number ?? null;
       for (const key of fields) $(`billing-${key}`).value = values[key] || "";
       settingsBaseline = JSON.stringify(profile());
       const data = await rpc("clinical_billing_month", { p_month: month });
@@ -379,6 +392,8 @@ export function installBillingTools({ client, run, isAuthorized, message }) {
         for (const key of fields) $(`billing-${key}`).value = value[key];
         settingsBaseline = JSON.stringify(profile());
         invalidatePreview();
+        await load(current);
+        if (!currentCheck(attempt, current)) return;
         message("Datos fiscales guardados en la base privada.");
       } catch (error) {
         if (currentCheck(attempt, current)) explain(error);
